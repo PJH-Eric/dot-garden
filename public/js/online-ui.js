@@ -178,7 +178,7 @@
     if (v.phase === 'race' && v.round !== R.round) startRace(v);
     else if (v.phase === 'wait') showWait();
     else if (v.phase === 'over') showOver();
-    else if (v.phase === 'race') { $('#ov-wait').hidden = !(R.finished || !isPlayer()) ; if (R.finished || !isPlayer()) renderRaceWait(); }
+    else if (v.phase === 'race') { var showW = R.finished || R.failed || !isPlayer(); $('#ov-wait').hidden = !showW; if (showW) renderRaceWait(); }
     if (App.current !== 's-play') App.show('s-play', { focus: false });
   });
 
