@@ -1,0 +1,14 @@
+{
+  "name": "dot-garden",
+  "version": "1.0.0",
+  "description": "點點花園 — 四種連點解謎（花徑相連、點點消消、一筆繞園、點點成畫）：單機闖關、每日挑戰、線上同題競速",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/verify.js"
+  },
+  "engines": { "node": ">=22" },
+  "license": "MIT",
+  "private": true
+}
