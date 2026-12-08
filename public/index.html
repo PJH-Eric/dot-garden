@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F5F0E7">
+<title>點點花園｜免費連點解謎・填滿連線、同色消除、一筆畫、數字連點畫</title>
+<!--SEO:HEAD-->
+<meta name="description" content="點點花園：四種連點解謎一次玩——花徑相連（填滿網格）、點點消消（同色消除）、一筆繞園（一筆畫）、點點成畫（數字連點浮現插畫）。700 關單機闖關、每日挑戰、線上同題競速，免費免下載，手機平板電腦都能玩。">
+<link rel="canonical" href="https://pjh-eric.github.io/dot-garden/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="點點花園｜免費連點解謎・四種玩法">
+<meta property="og:description" content="填滿連線、同色消除、一筆畫、數字連點畫，700 關單機闖關與線上同題競速。">
+<meta property="og:url" content="https://pjh-eric.github.io/dot-garden/">
+<script>window.GAME_ANALYTICS_CONFIG={"measurement_id":"G-PG79WZK8QY","game_id":"dot-garden","page_location":"https://pjh-eric.github.io/dot-garden/"};</script>
+<!--SEO:END-->
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/lobby-chat.css">
+<link rel="stylesheet" href="css/server-outage.css">
+<script src="js/server-outage.js"></script>
+</head>
+<body>
+<div id="app">
+
+  <!-- 右上角：語言緊鄰設定，所有畫面共用 -->
+  <div class="topbar" id="topbar">
+    <button class="icon-btn lang-btn" id="b-lang" type="button" data-i18n-attr="aria-label=lang.label;title=lang.label"><span class="ib-ico"></span><span class="lang-code" id="lang-code">繁</span></button>
+    <button class="icon-btn" id="b-settings" type="button" data-i18n-attr="aria-label=set.open;title=set.title" aria-haspopup="dialog" aria-controls="m-settings"><span class="ib-ico"></span></button>
+  </div>
+
+  <!-- ===================================================== 首頁 -->
+  <section class="screen active" id="s-home" aria-labelledby="home-title">
+    <a class="lobby-link" id="lobby-link" href="https://pjh-eric.github.io/game-lobby/"><span class="ib-ico"></span><span data-i18n="home.lobby">回遊戲大廳</span></a>
+    <div class="scrollbox" id="home-scroll">
+      <div class="home">
+        <header class="home-head">
+          <svg class="logo" viewBox="0 0 120 60" aria-hidden="true">
+            <path d="M14 40C28 14 44 14 52 30S80 50 94 22" fill="none" stroke="#7FA88A" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="14" cy="40" r="7" fill="#E07A7A"/><circle cx="52" cy="30" r="7" fill="#EDB443"/><circle cx="94" cy="22" r="7" fill="#5FA0D6"/><circle cx="108" cy="46" r="5" fill="#A285D3"/>
+          </svg>
+          <h1 id="home-title" data-i18n="app.name">點點花園</h1>
+          <p class="tag" data-i18n="app.tag">連起每一個點，種出一座花園</p>
+        </header>
+        <h2 class="sr-only" data-i18n="home.pick">選一座小花園開始</h2>
+        <div class="mode-grid" id="mode-grid"></div>
+        <div class="home-row">
+          <button class="btn" id="b-daily" type="button"><span class="ib-ico" data-icon="calendar"></span><span data-i18n="home.daily">每日挑戰</span></button>
+          <button class="btn" id="b-online" type="button"><span class="ib-ico" data-icon="people"></span><span data-i18n="home.online">線上競速</span></button>
+          <button class="btn" id="b-help" type="button"><span class="ib-ico" data-icon="book"></span><span data-i18n="home.help">玩法說明</span></button>
+          <button class="btn" id="b-stats" type="button"><span class="ib-ico" data-icon="medal"></span><span data-i18n="home.stats">我的紀錄</span></button>
+        </div>
+        <a class="sponsor" href="https://portaly.cc/pjh-eric/support" target="_blank" rel="noopener noreferrer"><span class="ib-ico" data-icon="heart"></span><span data-i18n="home.sponsor">贊助</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 選關 -->
+  <section class="screen" id="s-select" aria-labelledby="sel-title">
+    <div class="page">
+      <div class="page-head">
+        <button class="icon-btn" type="button" data-back data-i18n-attr="aria-label=common.back"><span class="ib-ico" data-icon="back"></span></button>
+        <h2 id="sel-title">花徑相連</h2>
+      </div>
+      <div class="sel-bar">
+        <div id="sel-type" class="type-tabs"></div>
+        <div id="sel-tier" class="tier-tabs"></div>
+      </div>
+      <div class="scrollbox grow" id="sel-scroll"><div class="level-grid" id="level-grid"></div></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 每日挑戰 -->
+  <section class="screen" id="s-daily" aria-labelledby="daily-title">
+    <div class="page">
+      <div class="page-head">
+        <button class="icon-btn" type="button" data-back data-i18n-attr="aria-label=common.back"><span class="ib-ico" data-icon="back"></span></button>
+        <h2 id="daily-title" data-i18n="daily.title">每日挑戰</h2>
+      </div>
+      <div class="scrollbox grow"><div class="daily">
+        <p class="muted" id="daily-date"></p>
+        <p class="muted" data-i18n="daily.note">每天 0 點換新題，四種玩法各一題。</p>
+        <div class="daily-grid" id="daily-grid"></div>
+        <p class="streak" id="daily-streak"></p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 玩法說明 -->
+  <section class="screen" id="s-help" aria-labelledby="help-title">
+    <div class="page">
+      <div class="page-head">
+        <button class="icon-btn" type="button" data-back data-i18n-attr="aria-label=common.back"><span class="ib-ico" data-icon="back"></span></button>
+        <h2 id="help-title" data-i18n="help.title">玩法說明</h2>
+      </div>
+      <div class="scrollbox grow"><div class="help" id="help-body"></div></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 紀錄 -->
+  <section class="screen" id="s-stats" aria-labelledby="stats-title">
+    <div class="page">
+      <div class="page-head">
+        <button class="icon-btn" type="button" data-back data-i18n-attr="aria-label=common.back"><span class="ib-ico" data-icon="back"></span></button>
+        <h2 id="stats-title" data-i18n="stats.title">我的紀錄</h2>
+      </div>
+      <div class="scrollbox grow"><div class="stats">
+        <div class="stats-grid" id="stats-grid"></div>
+        <p class="muted" data-i18n="stats.note">紀錄只存在這台裝置的瀏覽器裡。</p>
+        <button class="btn ghost" id="b-stats-reset" type="button" data-i18n="stats.reset">清除本機紀錄</button>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 線上大廳 -->
+  <section class="screen" id="s-lobby" aria-labelledby="lobby-title">
+    <div class="page">
+      <div class="page-head">
+        <button class="icon-btn" type="button" data-back data-i18n-attr="aria-label=common.back"><span class="ib-ico" data-icon="back"></span></button>
+        <h2 id="lobby-title" data-i18n="lobby.title">線上競速</h2>
+        <span class="conn" id="conn"><span class="conn-dot"></span><span id="conn-text"></span></span>
+        <button class="btn small" id="b-reconnect" type="button" hidden data-i18n="conn.retry">重新連線</button>
+      </div>
+      <div class="scrollbox grow"><div class="lobby">
+        <div class="card invite-gate" id="invite-gate" hidden>
+          <h3 data-i18n="lobby.inviteTitle">收到房間邀請</h3>
+          <p id="invite-note"></p>
+          <div class="row"><button class="btn primary" id="b-invite-join" type="button" data-i18n="lobby.inviteJoin">以此暱稱加入</button><button class="btn ghost" id="b-invite-cancel" type="button" data-i18n="lobby.inviteCancel">不用了</button></div>
+        </div>
+        <div class="lobby-grid">
+          <div class="card">
+            <label class="field-label" for="nick" data-i18n="lobby.nick">你的暱稱</label>
+            <div class="row"><input class="field" id="nick" type="text" maxlength="12" autocomplete="nickname" data-i18n-attr="placeholder=lobby.nickPh"><button class="btn small" id="b-nick-rand" type="button" data-i18n="lobby.random">換一個</button></div>
+            <h3 data-i18n="lobby.create">開新房間</h3>
+            <input class="field" id="room-name" type="text" maxlength="20" data-i18n-attr="placeholder=lobby.roomName;aria-label=lobby.roomName">
+            <div class="field-label" id="lb-type" data-i18n="lobby.type">玩法</div>
+            <div id="new-type" aria-labelledby="lb-type"></div>
+            <div class="field-label" id="lb-tier" data-i18n="lobby.tier">難度</div>
+            <div id="new-tier" aria-labelledby="lb-tier"></div>
+            <div class="switch-row"><span id="lb-private" data-i18n="lobby.private">私人房間（只能用邀請連結進來）</span><button type="button" id="new-private" aria-labelledby="lb-private"></button></div>
+            <button class="btn primary wide" id="b-create" type="button" data-i18n="lobby.createBtn">建立房間</button>
+          </div>
+          <div class="card">
+            <label class="field-label" for="join-code" data-i18n="lobby.byCode">用房號加入</label>
+            <div class="row"><input class="field code" id="join-code" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="ABCDE"><button class="btn small primary" id="b-join" type="button" data-i18n="lobby.join">加入</button></div>
+            <h3><span data-i18n="lobby.public">公開房間</span> <span class="pill" id="room-count">0</span></h3>
+            <div class="scrollbox room-list-box"><div class="room-list" id="room-list" aria-live="polite"></div></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 遊戲（單機／每日／線上共用） -->
+  <section class="screen" id="s-play" aria-labelledby="play-title">
+    <div class="play" id="play">
+      <aside class="side" id="side" aria-label="戰況與聊天" hidden>
+        <div class="side-tabs" role="tablist">
+          <button class="side-tab on" role="tab" id="tab-sum" aria-selected="true" aria-controls="pane-sum" type="button"><span data-i18n="room.summary">戰況</span></button>
+          <button class="side-tab" role="tab" id="tab-chat" aria-selected="false" aria-controls="pane-chat" type="button"><span data-i18n="room.chat">聊天</span><span class="badge" id="chat-badge" hidden>0</span></button>
+          <button class="icon-btn small side-close" id="b-side-close" type="button" data-i18n-attr="aria-label=common.close"><span class="ib-ico" data-icon="close"></span></button>
+        </div>
+        <div class="side-pane on" id="pane-sum" role="tabpanel" aria-labelledby="tab-sum">
+          <div class="scrollbox grow"><div id="sum-body"></div></div>
+        </div>
+        <div class="side-pane" id="pane-chat" role="tabpanel" aria-labelledby="tab-chat">
+          <div class="scrollbox grow" id="chat-scroll"><div class="chat-log" id="chat-log" aria-live="polite"></div></div>
+          <form class="chat-bar" id="chat-form" autocomplete="off">
+            <input class="field" id="chat-input" maxlength="80" data-i18n-attr="placeholder=room.chatPh;aria-label=room.chatPh">
+            <button class="icon-btn small primary" type="submit" data-i18n-attr="aria-label=room.send"><span class="ib-ico" data-icon="send"></span></button>
+          </form>
+        </div>
+      </aside>
+      <div class="main">
+        <div class="hud" id="hud">
+          <button class="icon-btn" id="b-pause" type="button" data-i18n-attr="aria-label=hud.pause;title=hud.pause"><span class="ib-ico" data-icon="pause"></span></button>
+          <button class="icon-btn side-open" id="b-side-open" type="button" hidden data-i18n-attr="aria-label=room.openSide"><span class="ib-ico" data-icon="list"></span><span class="badge" id="side-badge" hidden>0</span></button>
+          <div class="hud-title"><h2 id="play-title">—</h2><div class="hud-sub" id="hud-sub"></div></div>
+          <div class="hud-time"><span class="ib-ico" aria-hidden="true"></span><b id="hud-time">0:00</b></div>
+          <div class="hud-moves" id="hud-moves" hidden><span data-i18n="hud.moves">步數</span><b id="hud-moves-n">0</b></div>
+        </div>
+        <div class="goals" id="goals" hidden></div>
+        <div class="stage" id="stage">
+          <div class="board-host" id="board-host"></div>
+          <div class="zoom-ctl" id="zoom-ctl" hidden>
+            <button class="icon-btn small" id="b-zin" type="button" data-i18n-attr="aria-label=hud.zoomIn"><span class="ib-ico" data-icon="plus"></span></button>
+            <button class="icon-btn small" id="b-zout" type="button" data-i18n-attr="aria-label=hud.zoomOut"><span class="ib-ico" data-icon="minus"></span></button>
+            <button class="icon-btn small" id="b-zfit" type="button" data-i18n-attr="aria-label=hud.zoomReset"><span class="ib-ico" data-icon="fit"></span></button>
+          </div>
+          <div class="countdown" id="countdown" role="status" aria-live="assertive" hidden><span id="cd-num">3</span></div>
+          <div class="wait-ov" id="ov-wait" hidden><div class="scrollbox wait-scroll"><div class="wait-card" id="wait-card"></div></div></div>
+        </div>
+        <div class="tools" id="tools">
+          <p class="status" id="status" aria-live="polite"></p>
+          <div class="tool-btns">
+            <button class="btn tool" id="b-hint" type="button"><span class="ib-ico" data-icon="hint"></span><span data-i18n="hud.hint">提示</span><b class="cnt" id="hint-cnt"></b></button>
+            <button class="btn tool" id="b-undo" type="button"><span class="ib-ico" data-icon="undo"></span><span data-i18n="hud.undo">復原</span></button>
+            <button class="btn tool" id="b-restart" type="button"><span class="ib-ico" data-icon="restart"></span><span data-i18n="hud.restart">重來</span></button>
+          </div>
+        </div>
+        <!-- 暫停 -->
+        <div class="overlay" id="ov-pause" hidden>
+          <div class="ov-card" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+            <h3 id="pause-title" data-i18n="pause.title">暫停中</h3>
+            <div class="col">
+              <button class="btn primary wide" id="b-resume" type="button" data-i18n="pause.resume">繼續</button>
+              <button class="btn wide" id="b-p-restart" type="button" data-i18n="pause.restart">重新開始</button>
+              <button class="btn wide" id="b-p-home" type="button" data-i18n="pause.home">回到首頁</button>
+            </div>
+          </div>
+        </div>
+        <!-- 結算：疊在遊戲畫面上 -->
+        <div class="overlay result" id="ov-result" hidden>
+          <div class="res-wrap scrollbox" id="res-scroll">
+            <div class="res-inner">
+              <div class="res-card" data-result-share aria-labelledby="res-title">
+                <h3 id="res-title">過關！</h3>
+                <p class="res-sub" id="res-sub"></p>
+                <div class="res-stars" id="res-stars"></div>
+                <div class="res-stats" id="res-stats"></div>
+                <div class="res-rank" id="res-rank"></div>
+              </div>
+              <div class="res-btns" id="res-btns">
+                <button class="btn primary" id="b-r-next" type="button" data-i18n="res.next">下一關</button>
+                <button class="btn" id="b-r-again" type="button" data-i18n="res.again">再來一局</button>
+                <button class="btn" id="b-r-room" type="button" data-i18n="res.room">回到房間</button>
+                <button class="btn" id="b-r-home" type="button" data-i18n="res.home">回到首頁</button>
+              </div>
+              <p class="muted small" id="res-note"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 設定 -->
+  <div class="modal" id="m-settings" role="dialog" aria-modal="true" aria-labelledby="set-title" hidden>
+    <div class="modal-mask" data-close-modal></div>
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="set-title" data-i18n="set.title">遊戲設定</h3><button class="icon-btn small" type="button" data-close-modal data-i18n-attr="aria-label=common.close"><span class="ib-ico" data-icon="close"></span></button></div>
+      <div class="scrollbox modal-body"><div class="set-list" id="set-list"></div></div>
+      <div class="modal-foot"><button class="btn ghost" id="b-set-reset" type="button" data-i18n="set.reset">恢復預設</button><button class="btn primary" type="button" data-close-modal data-i18n="set.done">完成</button></div>
+    </div>
+  </div>
+
+  <!-- ===================================================== 邀請 -->
+  <div class="modal" id="m-invite" role="dialog" aria-modal="true" aria-labelledby="inv-title" hidden>
+    <div class="modal-mask" data-close-modal></div>
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="inv-title" data-i18n="inv.title">邀請朋友</h3><button class="icon-btn small" type="button" data-close-modal data-i18n-attr="aria-label=common.close"><span class="ib-ico" data-icon="close"></span></button></div>
+      <div class="scrollbox modal-body"><div class="inv">
+        <div class="field-label" id="lb-inv-role" data-i18n="inv.role">邀請身分</div>
+        <div id="inv-role" aria-labelledby="lb-inv-role"></div>
+        <div class="field-label" id="lb-inv-ttl" data-i18n="inv.ttl">有效時間</div>
+        <div id="inv-ttl" aria-labelledby="lb-inv-ttl"></div>
+        <button class="btn primary wide" id="b-inv-make" type="button" data-i18n="inv.make">產生邀請連結</button>
+        <div class="field-label" data-i18n="inv.list">目前有效的邀請</div>
+        <div id="inv-list"></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/analytics.js"></script>
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/rules/rng.js"></script>
+<script src="js/rules/flow.js"></script>
+<script src="js/rules/line.js"></script>
+<script src="js/rules/dots.js"></script>
+<script src="js/rules/pix.js"></script>
+<script src="js/rules/pix-art.js"></script>
+<script src="js/rules/levels.js"></script>
+<script src="js/views/common.js"></script>
+<script src="js/views/flow.js"></script>
+<script src="js/views/dots.js"></script>
+<script src="js/views/line.js"></script>
+<script src="js/views/pix.js"></script>
+<script src="js/lobby-chat.js"></script>
+<script src="js/online.js"></script>
+<script src="js/app.js"></script>
+<script src="js/online-ui.js"></script>
+<script defer src="js/locales/result-share.js"></script>
+<script defer src="js/result-share.js"></script>
+</body>
+</html>
