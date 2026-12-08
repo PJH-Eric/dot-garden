@@ -246,6 +246,7 @@
 
   function showWait() {
     Game.stop();
+    $('#ov-wait').classList.remove('peek');
     App.Result.hide();
     R.round = 0;
     var v = R.view;
@@ -281,6 +282,7 @@
 
   function renderRaceWait() {
     var v = R.view, c = $('#wait-card'); c.innerHTML = '';
+    $('#ov-wait').classList.toggle('peek', !!(v && v.phase === 'race' && !R.failed));
     if (!v || v.phase !== 'race') return;
     if (!isPlayer()) { c.appendChild(h('h3', { text: t('room.specView') })); }
     else if (R.finished) { var mr = myResult(); c.appendChild(h('h3', { text: t('room.waitOthers') })); if (mr) c.appendChild(h('p', { class: 'muted', text: t('room.finished', { t: fmt(mr.ms) }) })); }
@@ -357,6 +359,7 @@
   }
   function renderOverCard() {
     var v = R.view, c = $('#wait-card'); c.innerHTML = '';
+    $('#ov-wait').classList.remove('peek');
     c.appendChild(h('h3', { text: t('room.waitHost') }));
     c.appendChild(progressList(v));
     var btns = h('div', { class: 'btns' });

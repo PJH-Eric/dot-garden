@@ -340,6 +340,7 @@
       sub: titleFor(cfg) + '・' + t('tier.' + cfg.puzzle.tier),
       stars: won ? starsN : 0,
       stats: stats,
+      thumb: won ? G.view.root : null,
       next: won && hasNext ? { label: t('res.next'), fn: function () { Game.startLevel(type, cfg.idx + 1); } } : null,
       again: { label: won ? t('res.again') : t('res.retry'), primary: !won || !hasNext, fn: function () { Game.restart(); } },
       room: null,
@@ -370,6 +371,10 @@
       $('#res-stars').innerHTML = o.stars == null ? '' : stars(o.stars);
       $('#res-stars').hidden = o.stars == null;
       $('#res-stats').innerHTML = (o.stats || []).map(function (s) { return '<div><small>' + s.label + '</small><b>' + s.value + '</b>' + (s.isNew ? '<span class="new">' + t('res.newBest') + '</span>' : '') + '</div>'; }).join('');
+      var th = $('#res-thumb');
+      th.innerHTML = '';
+      if (o.thumb) { var cl = o.thumb.cloneNode(true); cl.removeAttribute('tabindex'); cl.removeAttribute('role'); cl.classList.remove('kbd'); cl.setAttribute('aria-hidden', 'true'); th.appendChild(cl); }
+      th.hidden = !o.thumb;
       $('#res-stats').style.setProperty('--n', Math.max(1, (o.stats || []).length));
       $('#res-stats').setAttribute('data-n', (o.stats || []).length);
       $('#res-rank').innerHTML = o.rankHtml || '';
