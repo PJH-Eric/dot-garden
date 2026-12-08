@@ -258,11 +258,11 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: .04em;
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
 .board-svg.pix { overflow: visible; }
-.pix .seg { stroke: var(--ink); stroke-width: .7; stroke-linecap: round; }
+.pix .seg { stroke: var(--ink); stroke-width: .55; stroke-linecap: round; }
 .pix .pd { fill: var(--ink); }
 .pix .pd.on { fill: var(--ink-2); }
 .pix .pd.glow { fill: var(--rose); animation: pulse 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.pix .pn { fill: var(--ink-2); font-family: var(--sans); text-anchor: middle; font-weight: 500; pointer-events: none; paint-order: stroke; stroke: var(--paper); stroke-width: .6px; }
+.pix .pn { fill: var(--ink-2); font-family: var(--sans); text-anchor: middle; font-weight: 500; pointer-events: none; paint-order: stroke; stroke: var(--paper); stroke-width: .35px; }
 .pix .pn.next { fill: var(--rose); font-weight: 700; }
 .pix .pn.newstroke { fill: var(--sky); }
 .pix .art { opacity: 0; transition: opacity 1.2s ease; }

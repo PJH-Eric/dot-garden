@@ -14,8 +14,12 @@
     host.appendChild(root);
     var gArt = K.svg('g', { class: 'art' }, root), gLine = K.svg('g', null, root), gDot = K.svg('g', null, root), gNum = K.svg('g', { class: 'nums' }, root), gCur = K.svg('g', null, root);
     var done = 0, misses = 0, hints = 0, locked = false, showNext = p.tier <= 1, flashNext = false;
-    var zoom = K.zoomer(root, VB);
+    var zoom = K.zoomer(root, VB, { maxZoom: gap < 2.5 ? 6 : 3.2 });
 
+    /* 點越密，點與數字越小（再用縮放看清楚） */
+    var gaps = p.dots.map(function (d, i) { var b = 1e9; p.dots.forEach(function (e, j) { if (j !== i) b = Math.min(b, Math.hypot(d[0] - e[0], d[1] - e[1])); }); return b; }).sort(function (a, b) { return a - b; });
+    var gap = gaps[Math.floor(gaps.length / 2)] || 4;
+    var DOT_R = Math.min(1.15, gap * 0.26), FS = Math.max(1.3, Math.min(2.7, gap * 0.8)), OFF = Math.min(3.1, gap * 0.9 + 0.8);
     /* 數字放在點的外側（遠離所在筆畫的中心），避免壓到線 */
     var labels = p.dots.map(function (d, i) {
       var st = p.strokes.filter(function (s) { return i >= s.from && i <= s.to; })[0];
@@ -23,14 +27,14 @@
       for (var j = st.from; j <= st.to; j++) { cx += p.dots[j][0]; cy += p.dots[j][1]; cnt++; }
       cx /= cnt; cy /= cnt;
       var dx = d[0] - cx, dy = d[1] - cy, L = Math.hypot(dx, dy) || 1;
-      return [d[0] + dx / L * 3.1, d[1] + dy / L * 3.1 + 0.9];
+      return [d[0] + dx / L * OFF, d[1] + dy / L * OFF + FS * 0.33];
     });
 
     function strokeOf(i) { for (var s = 0; s < p.strokes.length; s++) if (i >= p.strokes[s].from && i <= p.strokes[s].to) return p.strokes[s]; return null; }
 
     function render() {
       gLine.innerHTML = ''; gDot.innerHTML = ''; gNum.innerHTML = ''; gCur.innerHTML = '';
-      var big = w.Store.settings.bigNum, fs = big ? 3.6 : 2.7;
+      var big = w.Store.settings.bigNum, fs = big ? FS * 1.35 : FS;
       for (var i = 1; i < done; i++) {
         if (!X.connects(p, i)) continue;
         K.svg('line', { x1: p.dots[i - 1][0], y1: p.dots[i - 1][1], x2: p.dots[i][0], y2: p.dots[i][1], class: 'seg' }, gLine);
@@ -42,7 +46,7 @@
       p.dots.forEach(function (d, i) {
         var cls = 'pd' + (i < done ? ' on' : '') + (i === done ? ' next' : '');
         if (i === done && (showNext || flashNext)) cls += ' glow';
-        K.svg('circle', { cx: d[0], cy: d[1], r: i < done ? 0.8 : 1.15, class: cls }, gDot);
+        K.svg('circle', { cx: d[0], cy: d[1], r: i < done ? DOT_R * 0.7 : DOT_R, class: cls }, gDot);
         if (i >= done) {
           var lb = labels[i];
           var t = K.svg('text', { x: lb[0], y: lb[1], 'font-size': fs, class: 'pn' + (i === done ? ' next' : '') + (strokeOf(i).from === i && i > 0 ? ' newstroke' : '') }, gNum);

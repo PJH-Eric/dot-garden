@@ -18,7 +18,7 @@
 
   /* ------------------------------------------------------------ 開房選項 */
   var newType = UI.seg('#new-type', { value: 'flow', items: function () { return LV.TYPES.map(function (ty) { return { value: ty, html: '<span class="sw" style="width:10px;height:10px;border-radius:50%;background:' + App.TYPE_COLOR[ty] + '"></span>' + t('type.' + ty) }; }); } });
-  var newTier = UI.seg('#new-tier', { value: 1, items: function () { return [0, 1, 2, 3].map(function (i) { return { value: i, label: t('tier.' + i) }; }); } });
+  var newTier = UI.seg('#new-tier', { value: 1, items: function () { return [0, 1, 2, 3, 4].map(function (i) { return { value: i, label: t('tier.' + i) }; }); } });
   var newPrivate = UI.toggle('#new-private', { value: false });
 
   /* ------------------------------------------------------------ 連線狀態 */
@@ -264,7 +264,7 @@
       var ts = h('div'); c.appendChild(ts);
       UI.seg(ts, { value: v.type, items: function () { return LV.TYPES.map(function (ty) { return { value: ty, label: t('type.' + ty) }; }); }, onChange: function (x) { O.fire('room:options', { type: x }); } });
       var tr = h('div'); tr.style.marginTop = '8px'; c.appendChild(tr);
-      UI.seg(tr, { value: v.tier, items: function () { return [0, 1, 2, 3].map(function (i) { return { value: i, label: t('tier.' + i) }; }); }, onChange: function (x) { O.fire('room:options', { tier: +x }); } });
+      UI.seg(tr, { value: v.tier, items: function () { return [0, 1, 2, 3, 4].map(function (i) { return { value: i, label: t('tier.' + i) }; }); }, onChange: function (x) { O.fire('room:options', { tier: +x }); } });
     } else c.appendChild(h('p', { class: 'muted', text: t('type.' + v.type) + '・' + t('tier.' + v.tier) + '・' + t('room.waitHost') }));
     var btns = h('div', { class: 'btns' });
     if (isPlayer()) {

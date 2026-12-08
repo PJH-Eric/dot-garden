@@ -15,15 +15,15 @@
   var R = DG.rng;
 
   var TYPES = ['flow', 'dots', 'line', 'pix'];
-  var COUNT = { flow: 200, dots: 200, line: 200, pix: 100 };
-  var TIERS = 4;
+  var COUNT = { flow: 250, dots: 250, line: 250, pix: 125 };
+  var TIERS = 5;
   function perTier(type) { return COUNT[type] / TIERS; }
   function tierOf(type, idx) { return Math.min(TIERS - 1, Math.floor(idx / perTier(type))); }
   function lerp(a, b, t) { return a + (b - a) * t; }
 
   /* ---------------------------------------------------------------- flow */
-  var FLOW_SIZES = [[[4, 4], [5, 5], [5, 5]], [[5, 5], [6, 6], [6, 6]], [[6, 6], [7, 7], [7, 8]], [[8, 8], [8, 9], [9, 9], [9, 10]]];
-  var FLOW_DENS = [4.6, 5.6, 6.6, 7.6]; // 每種顏色平均幾格：越大路徑越長越難
+  var FLOW_SIZES = [[[4, 4], [5, 5], [5, 5]], [[5, 5], [6, 6], [6, 6]], [[6, 6], [7, 7], [7, 8]], [[8, 8], [8, 9], [9, 9], [9, 10]], [[10, 10], [10, 11], [11, 11], [11, 12], [12, 12]]];
+  var FLOW_DENS = [4.6, 5.6, 6.6, 7.6, 9.2]; // 每種顏色平均幾格：越大路徑越長越難
   function flowParams(tier, t, rng) {
     var sz = FLOW_SIZES[tier][Math.min(FLOW_SIZES[tier].length - 1, Math.floor(t * FLOW_SIZES[tier].length))];
     var n = sz[0] * sz[1];
@@ -36,7 +36,8 @@
     { lat: [[3, 3]], e: [5, 9] },
     { lat: [[3, 4], [4, 4]], e: [9, 15] },
     { lat: [[4, 4], [4, 5]], e: [15, 21] },
-    { lat: [[5, 5], [5, 6]], e: [21, 30] }
+    { lat: [[5, 5], [5, 6]], e: [21, 30] },
+    { lat: [[6, 6], [6, 7]], e: [32, 44] }
   ];
   function lineParams(tier, t) {
     var L = LINE[tier], lat = L.lat[Math.min(L.lat.length - 1, Math.floor(t * L.lat.length))];
@@ -48,7 +49,8 @@
     { sz: [[5, 5], [6, 6]], colors: [3, 3], moves: 16, f: 0.55 },
     { sz: [[6, 6], [6, 7]], colors: [4, 4], moves: 18, f: 0.7 },
     { sz: [[7, 7], [7, 7]], colors: [4, 5], moves: 20, f: 0.8 },
-    { sz: [[7, 8], [8, 8]], colors: [5, 5], moves: 22, f: 0.9 }
+    { sz: [[7, 8], [8, 8]], colors: [5, 5], moves: 22, f: 0.9 },
+    { sz: [[8, 9], [9, 9]], colors: [5, 6], moves: 24, f: 0.95 }
   ];
   var dotsCache = {};
   function dotsDef(tier, t, seed, idx) {
@@ -60,16 +62,16 @@
     var def = { w: w, h: h, colors: colors, moves: P.moves, seed: seed, stones: [], ice: [], anchors: [], goals: [] };
     /* 機關依關卡進度逐一登場；idx 為 null（每日／線上）時依難度隨機 */
     var g = idx == null ? tier * 50 + rng.int(50) : idx;
-    var useStone = g >= 55 && rng.next() < 0.55;
-    var useIce = g >= 70 && rng.next() < 0.6;
-    var useAnchor = g >= 105 && rng.next() < 0.55;
+    var useStone = g >= 55 && rng.next() < (tier >= 4 ? 0.8 : 0.55);
+    var useIce = g >= 70 && rng.next() < (tier >= 4 ? 0.75 : 0.6);
+    var useAnchor = g >= 105 && rng.next() < (tier >= 4 ? 0.7 : 0.55);
     if (g === 55) useStone = true;
     if (g === 70) useIce = true;
     if (g === 105) useAnchor = true;
     var stoneCols = {};
     if (useStone) {
       /* 左右對稱的石塊，排在中段以下，看起來比較整齊 */
-      var pairs = 1 + rng.int(tier >= 3 ? 3 : 2);
+      var pairs = 1 + rng.int(tier >= 3 ? 3 : 2) + (tier >= 4 ? 1 : 0);
       for (var k = 0; k < pairs; k++) {
         var x = rng.int(Math.floor(w / 2)), y = 2 + rng.int(h - 3);
         [y * w + x, y * w + (w - 1 - x)].forEach(function (c) { if (def.stones.indexOf(c) < 0) def.stones.push(c); });
@@ -94,7 +96,7 @@
       for (k = 0; k < want && k < cols.length; k++) def.anchors.push(cols[k]);
     }
     /* 目標顏色：兩到三種 */
-    var goalColors = rng.shuffle(Array.from({ length: colors }, function (_, i) { return i; })).slice(0, tier >= 2 ? 3 : 2);
+    var goalColors = rng.shuffle(Array.from({ length: colors }, function (_, i) { return i; })).slice(0, tier >= 4 ? 4 : tier >= 2 ? 3 : 2);
     var trial = JSON.parse(JSON.stringify(def));
     trial.goals = goalColors.map(function (cc) { return { t: 'c', c: cc, n: 1 }; });
     if (def.ice.length) trial.goals.push({ t: 'ice' });
@@ -120,10 +122,11 @@
   }
 
   /* ---------------------------------------------------------------- pix */
-  var PIX_DOTS = [[14, 24], [24, 38], [38, 58], [58, 90]];
+  var PIX_DOTS = [[14, 24], [24, 38], [38, 58], [58, 90], [96, 130]];
   function pixPuzzle(index, tier, t) {
     var arts = DG.pixArt.list;
-    var art = arts[index % arts.length];
+    /* 神話難度沿用困難的 25 張插畫，但點數加倍、筆畫更細碎 */
+    var art = arts[index >= arts.length ? 75 + (index - arts.length) % 25 : index];
     var r = PIX_DOTS[tier], target = Math.round(lerp(r[0], r[1], t));
     if (art.dots) target = Math.round(lerp(r[0], r[1], t) * art.dots);
     return DG.pix.build(art, target);

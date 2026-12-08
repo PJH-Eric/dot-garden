@@ -9,10 +9,12 @@ function ok(name, fn) { fn(); n++; if (process.env.V) console.log('✓', name); 
 ok('插畫剛好 100 張且 id 不重複', () => {
   assert.strictEqual(pixArt.list.length, 100);
   assert.strictEqual(new Set(pixArt.list.map(a => a.id)).size, 100);
+  assert.deepStrictEqual(L.COUNT, { flow: 250, dots: 250, line: 250, pix: 125 });
+  assert.strictEqual(L.TIERS, 5);
 });
 
-ok('花徑相連 200 關都有解且填滿', () => {
-  for (let i = 0; i < 200; i++) {
+ok('花徑相連 250 關都有解且填滿', () => {
+  for (let i = 0; i < L.COUNT.flow; i++) {
     const p = L.get('flow', i);
     assert(p, 'flow ' + i);
     const r = flow.check(p, p.solution);
@@ -31,8 +33,8 @@ ok('花徑相連：交叉、缺格、接錯色都判失敗', () => {
   assert(!flow.check(p, [[0, 2]].concat(s.slice(1))).ok, '跳格');
 });
 
-ok('一筆繞園 200 關都有解；重複走線判失敗；提示能接續', () => {
-  for (let i = 0; i < 200; i++) {
+ok('一筆繞園 250 關都有解；重複走線判失敗；提示能接續', () => {
+  for (let i = 0; i < L.COUNT.line; i++) {
     const p = L.get('line', i);
     assert(line.check(p, p.solution).ok, 'line ' + i);
     const half = p.solution.slice(0, Math.ceil(p.solution.length / 2));
@@ -48,8 +50,8 @@ ok('一筆繞園 200 關都有解；重複走線判失敗；提示能接續', ()
   assert(!line.check(p, bad).ok);
 });
 
-ok('點點消消 200 關可產生、目標合理、重播一致', () => {
-  for (let i = 0; i < 200; i++) {
+ok('點點消消 250 關可產生、目標合理、重播一致', () => {
+  for (let i = 0; i < L.COUNT.dots; i++) {
     const p = L.get('dots', i), d = p.def;
     assert(d.goals.length >= 2, 'goals ' + i);
     d.goals.forEach(g => assert(g.n >= 1, 'n ' + i));
@@ -86,15 +88,15 @@ ok('點點消消：下墜物落地、冰塊碎掉', () => {
   assert(st.won);
 });
 
-ok('點點成畫 100 張點數隨難度增加', () => {
-  const avg = [0, 0, 0, 0];
-  for (let i = 0; i < 100; i++) {
+ok('點點成畫 125 關點數隨難度增加', () => {
+  const avg = [0, 0, 0, 0, 0];
+  for (let i = 0; i < L.COUNT.pix; i++) {
     const p = L.get('pix', i);
     assert(p.dots.length >= 10, 'pix ' + i);
     assert(pix.check(p, p.dots.map((_, k) => k)).ok);
     avg[p.tier] += p.dots.length / 25;
   }
-  assert(avg[0] < avg[1] && avg[1] < avg[2] && avg[2] < avg[3], JSON.stringify(avg));
+  assert(avg[0] < avg[1] && avg[1] < avg[2] && avg[2] < avg[3] && avg[3] < avg[4], JSON.stringify(avg));
   const p = L.get('pix', 0);
   assert(!pix.check(p, [0, 2]).ok);
 });
@@ -104,7 +106,7 @@ ok('每日挑戰與線上題目：同種子同題，不同種子不同題', () =
     const a = JSON.stringify(L.daily(t, '2026-12-08')), b = JSON.stringify(L.daily(t, '2026-12-08'));
     assert.strictEqual(a, b, t);
     if (t !== 'pix') assert.notStrictEqual(a, JSON.stringify(L.daily(t, '2026-12-09')), t);
-    for (let tier = 0; tier < 4; tier++) assert(L.custom(t, tier, 'x' + tier));
+    for (let tier = 0; tier < 5; tier++) assert(L.custom(t, tier, 'x' + tier));
   }
   assert.strictEqual(rng.taipeiDate(Date.UTC(2026, 11, 8, 16, 30)), '2026-12-09');
 });

@@ -89,7 +89,7 @@
   });
   var tierSeg = UI.seg('#sel-tier', {
     value: 0,
-    items: function () { return [0, 1, 2, 3].map(function (i) { return { value: i, label: t('tier.' + i) }; }); },
+    items: function () { return [0, 1, 2, 3, 4].map(function (i) { return { value: i, label: t('tier.' + i) }; }); },
     onChange: function (v) { sel.tier = +v; renderSelect(); }
   });
   function openSelect(type) {

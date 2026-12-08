@@ -47,8 +47,8 @@
    * 縮放平移：改 viewBox。雙指捏合、滑鼠滾輪、按鈕都走這裡。
    * 回傳 { zoomBy(f), reset(), active(): 是否有兩指在操作, onDown(e)/onMove(e)/onUp(e) 給盤面轉呼叫 }
    */
-  function zoomer(svgEl, base) {
-    var vb = base.slice(), pts = {}, start = null, minW = base[2] / 3.2;
+  function zoomer(svgEl, base, o) {
+    var vb = base.slice(), pts = {}, start = null, minW = base[2] / ((o && o.maxZoom) || 3.2);
     function apply() { svgEl.setAttribute('viewBox', vb.map(function (v) { return Math.round(v * 100) / 100; }).join(' ')); }
     function clamp() {
       vb[2] = Math.min(base[2], Math.max(minW, vb[2]));
