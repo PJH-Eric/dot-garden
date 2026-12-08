@@ -66,6 +66,7 @@
     var api = {
       zoomBy: function (f) { zoomAt(f, vb[0] + vb[2] / 2, vb[1] + vb[3] / 2); },
       reset: function () { vb = base.slice(); apply(); },
+      setBase: function (b) { base = b.slice(); minW = base[2] / ((o && o.maxZoom) || 3.2); vb = base.slice(); apply(); },
       zoomed: function () { return vb[2] < base[2] - 0.01; },
       active: function () { return count() >= 2; },
       onDown: function (e) {

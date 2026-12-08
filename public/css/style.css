@@ -259,6 +259,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
 .board-svg.pix { overflow: visible; }
+.board-svg.pix.revealed { overflow: hidden; }
 .pix .seg { stroke: var(--ink); stroke-width: .55; stroke-linecap: round; }
 .pix .pd { fill: var(--ink); }
 .pix .pd.on { fill: var(--ink-2); }

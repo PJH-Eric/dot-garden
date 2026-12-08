@@ -288,7 +288,8 @@
       onLose: function (info) { finishGame(false, info); },
       onToast: function (k, p) { UI.toast(t(k, p)); }
     });
-    if (show !== null) show('s-play', { replace: current === 's-play' });
+    G.view.root.setAttribute('aria-label', titleFor(cfg) + '。' + t('type.' + cfg.type + '.sub') + '。' + t('help.keys'));
+    show('s-play', { replace: current === 's-play' });
     drawTime();
     if (cfg.mode !== 'online') countdown(startClock);
     else if (cfg.startAt) countdown(function () { startClock(); }, { until: cfg.startAt, clock: cfg.clock });

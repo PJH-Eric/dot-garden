@@ -75,7 +75,7 @@
         reveal();
         render();
         w.Sound.buzz(20);
-        zoom.reset();
+        zoom.setBase([-4, -4, 108, 108]);
         if (opts.onWin) opts.onWin({ hints: hints, misses: misses });
       }
       return true;
@@ -123,7 +123,7 @@
     var api = {
       root: root, key: key, zoom: zoom,
       undo: function () { if (locked || !done) return false; done--; render(); return true; },
-      restart: function () { done = 0; misses = 0; hints = 0; locked = false; gArt.innerHTML = ''; root.classList.remove('revealed', 'won'); zoom.reset(); render(); },
+      restart: function () { done = 0; misses = 0; hints = 0; locked = false; gArt.innerHTML = ''; root.classList.remove('revealed', 'won'); zoom.setBase(VB); render(); },
       hint: function () { if (locked) return false; hints++; flashNext = true; render(); return true; },
       setLocked: function (b) { locked = b; },
       progress: function () { return done / N; },
