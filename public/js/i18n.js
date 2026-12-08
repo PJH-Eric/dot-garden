@@ -155,6 +155,7 @@
     document.title = t('meta.title');
     apply();
     w.dispatchEvent(new CustomEvent('langchange', { detail: { lang: next } }));
+    document.dispatchEvent(new CustomEvent('i18n:change', { detail: { lang: next } }));
   }
 
   w.I18N = {

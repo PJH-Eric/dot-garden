@@ -224,7 +224,7 @@
     w.clearTimeout(cdTimer);
     if (G && G.view) G.view.setLocked(true);
     setToolsDisabled(true);
-    if (w.__SKIP_COUNTDOWN) { el.hidden = true; if (G && G.view) G.view.setLocked(false); setToolsDisabled(false); done(); return; }
+    if (w.__SKIP_COUNTDOWN) { el.hidden = true; if (G && G.view && !G.cfg.locked) G.view.setLocked(false); setToolsDisabled(false); done(); return; }
     function render(n) {
       el.hidden = false; el.classList.remove('go');
       num.textContent = n;
@@ -236,7 +236,7 @@
       el.classList.add('go'); num.textContent = t('cd.go'); num.style.animation = 'none'; void num.offsetWidth; num.style.animation = '';
       el.setAttribute('aria-label', t('cd.go'));
       w.Sound.play('go');
-      if (G && G.view) G.view.setLocked(false);
+      if (G && G.view && !G.cfg.locked) G.view.setLocked(false);
       setToolsDisabled(false);
       done();
       cdTimer = w.setTimeout(function () { el.hidden = true; el.classList.remove('go'); }, 650);
@@ -245,7 +245,7 @@
       /* 線上：依伺服器時間點倒數；時間已過就直接開始 */
       var loop = function () {
         var left = opts.until - opts.clock();
-        if (left <= 0) { if (left > -800) finish(); else { el.hidden = true; if (G && G.view) G.view.setLocked(false); setToolsDisabled(false); done(); } return; }
+        if (left <= 0) { if (left > -800) finish(); else { el.hidden = true; if (G && G.view && !G.cfg.locked) G.view.setLocked(false); setToolsDisabled(false); done(); } return; }
         var n = Math.ceil(left / 1000);
         if (num.textContent !== String(n) || el.hidden) render(n);
         cdTimer = w.setTimeout(loop, Math.min(200, left));
@@ -319,8 +319,7 @@
   function finishGame(won, info) {
     if (!G || G.over) return;
     G.over = won || G.cfg.mode !== 'online';
-    stopClock();
-    w.clearInterval(tick);
+    if (won || G.cfg.mode !== 'online') { stopClock(); w.clearInterval(tick); }
     var ms = G.timeFn ? G.timeFn() : elapsed();
     if (!G.played) { S.addPlay(elapsed()); G.played = true; }
     w.Sound.play(won ? 'win' : 'lose');
@@ -500,7 +499,8 @@
     row('motion', t('set.motion'), t('set.motionSub'));
     row('shapes', t('set.shapes'), t('set.shapesSub'));
     row('bigNum', t('set.bigNum'), t('set.bigNumSub'));
-    row('lobbyChat', w.LobbyChatUI ? w.LobbyChatUI._t('set') : '大廳聊天室', w.LobbyChatUI ? w.LobbyChatUI._t('setSub') : '');
+    if (w.LobbyChatUI) S.settings.lobbyChat = w.LobbyChatUI.isEnabled();
+    row('lobbyChat', w.LobbyChatUI ? w.LobbyChatUI.text('set') : '大廳聊天室', w.LobbyChatUI ? w.LobbyChatUI.text('setSub') : '');
   }
   S.onSetting(function (k, v) {
     if (k === 'music' && setCtl.musicVol) setCtl.musicVol.disable(!v);

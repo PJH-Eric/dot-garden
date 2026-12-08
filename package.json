@@ -6,9 +6,21 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/verify.js"
+    "test": "node tests/verify.js && node tests/online.js",
+    "test:rules": "node tests/verify.js",
+    "test:online": "node tests/online.js",
+    "inject": "node scripts/inject-server-url.js"
   },
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "license": "MIT",
-  "private": true
+  "private": true,
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  }
 }
