@@ -25,6 +25,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: .04em;
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .muted { color: var(--ink-2); } .small { font-size: .86rem; }
 :focus-visible { outline: 3px solid rgba(95, 160, 214, .7); outline-offset: 2px; }
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 [hidden] { display: none !important; }
 
 #app { position: fixed; inset: 0; }
@@ -290,7 +291,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: .04em;
 .res-stars .ico { width: 40px; height: 40px; }
 .res-stars .on { color: var(--sun); animation: pop .5s backwards; }
 .res-stars .on:nth-child(2) { animation-delay: .15s; } .res-stars .on:nth-child(3) { animation-delay: .3s; }
-.res-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
+.res-stats { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; }
+.res-stats:empty { display: none; }
 .res-stats div { background: var(--paper); border-radius: var(--r-s); padding: 8px 6px; }
 .res-stats small { display: block; color: var(--ink-2); font-size: .8rem; }
 .res-stats b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
@@ -392,9 +394,10 @@ body .lc-root { --lc-accent: var(--sage); --lc-bg: var(--paper-2); --lc-ink: var
   .mode-card { padding: 10px; }
   .mode-card span { display: none; }
   .home-row .btn { flex: 1 1 40%; }
-  .page-head { padding-right: 116px; }
+  .page-head { padding-right: 124px; }
   .page-head h2 { font-size: 1.2rem; }
-  .hud { padding-right: 112px; gap: 6px; flex-wrap: wrap; }
+  .hud { padding-right: 124px; gap: 6px; flex-wrap: wrap; }
+  .topbar { gap: 6px; } .topbar .icon-btn { height: 40px; } .topbar .icon-btn:not(.lang-btn) { width: 40px; }
   .hud-title h2 { font-size: 1rem; }
   .topbar .lang-btn { padding: 0 10px; }
   .btn.tool { padding: 0 10px; }
@@ -407,6 +410,7 @@ body .lc-root { --lc-accent: var(--sage); --lc-bg: var(--paper-2); --lc-ink: var
   .res-stars .ico { width: 32px; height: 32px; }
   .res-card { padding: 16px 14px 14px; }
   .res-card h3 { font-size: 1.4rem; }
+  .res-stats[data-n="4"] { --n: 2; }
 }
 /* 矮螢幕（手機橫向）：HUD 與工具列併到兩側以讓盤面最大 */
 @media (max-height: 520px) and (orientation: landscape) {

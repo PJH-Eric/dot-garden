@@ -370,6 +370,8 @@
       $('#res-stars').innerHTML = o.stars == null ? '' : stars(o.stars);
       $('#res-stars').hidden = o.stars == null;
       $('#res-stats').innerHTML = (o.stats || []).map(function (s) { return '<div><small>' + s.label + '</small><b>' + s.value + '</b>' + (s.isNew ? '<span class="new">' + t('res.newBest') + '</span>' : '') + '</div>'; }).join('');
+      $('#res-stats').style.setProperty('--n', Math.max(1, (o.stats || []).length));
+      $('#res-stats').setAttribute('data-n', (o.stats || []).length);
       $('#res-rank').innerHTML = o.rankHtml || '';
       var bn = $('#b-r-next'), ba = $('#b-r-again'), br = $('#b-r-room'), bh = $('#b-r-home');
       bn.hidden = !o.next; if (o.next) { bn.textContent = o.next.label; bn.onclick = o.next.fn; }
@@ -461,8 +463,9 @@
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea') return;
     if (!$('#ov-pause').hidden) { if (e.key === 'Escape') { e.preventDefault(); resume(); } return; }
-    if (!$('#ov-result').hidden || !$('#countdown').hidden && !$('#countdown').classList.contains('go')) return;
+    if (!$('#ov-result').hidden) return;
     if (e.key === 'Escape') { e.preventDefault(); if (App.mode !== 'online') pause(); return; }
+    if (!$('#countdown').hidden && !$('#countdown').classList.contains('go')) return;
     if (G.over) return;
     if (e.target.closest && e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
     if (G.view.key(e)) { e.preventDefault(); return; }
