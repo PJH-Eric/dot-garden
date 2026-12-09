@@ -705,3 +705,21 @@ body[data-type] .side-tab.on { background: var(--tc-btn); border-color: var(--tc
 /* 淡底上的主題色文字也要讀得清楚 */
 .hero-txt small, .mode-opt.done small, .lv.done b, .lv.cur b, .streak { color: var(--tc-btn-2); }
 body .lc-root { --lc-accent: var(--sage-btn); }
+/* ---- 第 2 輪：手機橫向選關——難度分頁併到標題列，關卡格縮小 ---- */
+@media (max-height: 520px) and (orientation: landscape) {
+  #s-select .page { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 12px; }
+  #s-select .page-head { padding-right: 0; min-height: 48px; }
+  #s-select .sel-bar { padding: 0 112px 0 0; align-self: center; }
+  #s-select .tier-tabs .ui-seg-item { min-height: 36px; padding: 0 11px; font-size: .9rem; }
+  #s-select #sel-scroll { grid-column: 1 / -1; }
+  #s-select .level-grid { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
+  #s-select .lv b { font-size: 1rem; } #s-select .lv .stars .ico { width: 11px; height: 11px; }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 759px) {
+  #s-select .page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+  #s-select .page-head { padding-right: 124px; }
+  #s-select .sel-bar { padding: 0 0 6px; }
+  #s-select .tier-tabs { flex-wrap: nowrap; }
+  #s-select .tier-tabs .ui-seg-item { min-height: 34px; padding: 0 10px; }
+}
+@media (max-width: 560px) { #s-select .tier-tabs { flex-wrap: nowrap; gap: 4px; } #s-select .tier-tabs .ui-seg-item { padding: 0 9px; font-size: .88rem; min-height: 38px; } }
