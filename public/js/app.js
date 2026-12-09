@@ -92,11 +92,6 @@
 
   /* ------------------------------------------------------------ 選關 */
   var sel = { type: 'flow', tier: 0 };
-  var typeSeg = UI.seg('#sel-type', {
-    value: 'flow',
-    items: function () { return TYPES.map(function (ty) { return { value: ty, html: '<span class="sw" style="background:' + TYPE_COLOR[ty] + '"></span>' + t('type.' + ty) }; }); },
-    onChange: function (v) { sel.type = v; sel.tier = LV.tierOf(v, S.firstOpen(v, LV.COUNT[v])); tierSeg.set(sel.tier, true); renderSelect(); }
-  });
   var tierSeg = UI.seg('#sel-tier', {
     value: 0,
     items: function () { return [0, 1, 2, 3, 4].map(function (i) { return { value: i, label: t('tier.' + i) }; }); },
@@ -105,12 +100,12 @@
   function openSelect(type) {
     sel.type = type;
     sel.tier = LV.tierOf(type, S.firstOpen(type, LV.COUNT[type]));
-    typeSeg.set(type, true); tierSeg.set(sel.tier, true);
+    tierSeg.set(sel.tier, true);
     show('s-select');
   }
   function stars(n, max) { var s = ''; for (var i = 0; i < (max || 3); i++) s += '<span class="' + (i < n ? 'on' : '') + '">' + UI.icon('star') + '</span>'; return s; }
   function renderSelect() {
-    $('#sel-title').textContent = t('type.' + sel.type);
+    $('#sel-title').textContent = t('type.' + sel.type) + '・' + t('mode.levels');
     var g = $('#level-grid'); g.innerHTML = '';
     var per = LV.perTier(sel.type), from = sel.tier * per, firstOpen = S.firstOpen(sel.type, LV.COUNT[sel.type]);
     for (var i = from; i < from + per; i++) {
@@ -124,7 +119,7 @@
     var cur = g.querySelector('.cur');
     if (cur) w.requestAnimationFrame(function () { cur.scrollIntoView({ block: 'nearest' }); });
   }
-  screenHooks['s-select'] = { enter: function () { typeSeg.rebuild(); tierSeg.rebuild(); typeSeg.set(sel.type, true); tierSeg.set(sel.tier, true); renderSelect(); } };
+  screenHooks['s-select'] = { enter: function () { tierSeg.rebuild(); tierSeg.set(sel.tier, true); renderSelect(); } };
 
   /* ------------------------------------------------------------ 玩法模式頁：闖關／單機隨機／線上競速／每日挑戰 */
   var modeType = 'flow';
@@ -625,7 +620,7 @@
     if (G) { $('#play-title').textContent = hudTitle(G.cfg); $('#hud-sub').textContent = subFor(G.cfg); if (G.lastStatus) onChange(G.type, G.lastStatus); }
     if (!$('#ov-result').hidden && Result.build) Result.show(Result.build(), Result.build);
     if (!$('#m-settings').hidden) buildSettings();
-    typeSeg.rebuild(); tierSeg.rebuild();
+    tierSeg.rebuild();
   });
   I18N.apply(); document.title = t('meta.title'); syncLang();
   renderHome();

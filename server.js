@@ -131,7 +131,7 @@ io.on('connection', (socket) => {
     const room = store.get(p.code);
     if (!room) return fail(socket, 'gone', ack);
     socket.data.name = sanitizeName(p.name, socket.data.name);
-    const r = room.join(socket.data.cid, { name: socket.data.name, role: p.role, token: p.token, now: now() });
+    const r = room.join(socket.data.cid, { name: socket.data.name, role: p.role, token: p.token, type: typeof p.type === 'string' ? p.type : null, now: now() });
     if (!r.ok) return fail(socket, r.code, ack);
     attach(socket, room.code);
     if (!r.reconnected) room.system({ k: 'joined', n: r.member.name, r: r.member.role }, now());

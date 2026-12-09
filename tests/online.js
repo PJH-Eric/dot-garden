@@ -65,7 +65,17 @@ async function until(fn, ms = 3000) { const t0 = Date.now(); while (!fn()) { if 
   b.emit('room:submit', { solution: L.custom(b.last.type, b.last.tier, b.last.seed).solution });
   await until(() => b.last.phase === 'over');
   b.emit('room:reset'); await until(() => b.last.phase === 'wait');
-  b.emit('room:options', { type: 'dots', tier: 0 }); await until(() => b.last.type === 'dots');
+  /* 房內不能改玩法，只能改難度 */
+  b.emit('room:options', { type: 'dots', tier: 0 }); await until(() => b.last.tier === 0);
+  assert.strictEqual(b.last.type, 'line', '房內不能改玩法');
+  /* 用房號加入別種玩法的房間會被擋 */
+  c.emit('room:leave'); await until(() => !b.last.members.find(m => m.name === 'Cat'));
+  assert.strictEqual((await c.call('room:join', { code: b.last.code, name: 'Cat', type: 'flow' })).code, 'wrongType');
+  assert((await c.call('room:join', { code: b.last.code, name: 'Cat', type: 'line', role: 'spectator' })).ok, '同玩法可以加入');
+  c.emit('room:leave'); await wait(60);
+  b.emit('room:leave'); await wait(80);
+  const dr = await b.call('room:create', { name: 'Bob', type: 'dots', tier: 0 });
+  assert(dr.ok);
   assert((await b.call('room:start')).ok);
   await until(() => b.last.phase === 'race'); await wait(260);
   const DG = globalThis.DG, pz = L.custom('dots', 0, b.last.seed), st = DG.dots.create(pz.def), moves = [];

@@ -131,8 +131,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .page-head { display: flex; align-items: center; gap: 12px; min-height: 56px; padding-right: 150px; flex-wrap: wrap; }
 .page-head h2 { font-size: 1.4rem; }
 .sel-bar { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 12px; }
-.type-tabs .ui-seg-item, .tier-tabs .ui-seg-item { min-height: 42px; }
-.type-tabs .sw { width: 12px; height: 12px; border-radius: 50%; }
+.tier-tabs .ui-seg-item { min-height: 42px; }
 .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px; padding: 4px 14px 20px 2px; }
 .lv { appearance: none; aspect-ratio: 1; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--paper-2); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; position: relative; }
 .lv b { font-size: 1.15rem; font-family: var(--serif); }

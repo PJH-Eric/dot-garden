@@ -65,7 +65,6 @@
         <h2 id="sel-title">花徑相連</h2>
       </div>
       <div class="sel-bar">
-        <div id="sel-type" class="type-tabs"></div>
         <div id="sel-tier" class="tier-tabs"></div>
       </div>
       <div class="scrollbox grow" id="sel-scroll"><div class="level-grid" id="level-grid"></div></div>
@@ -132,7 +131,7 @@
     <div class="page">
       <div class="page-head">
         <button class="icon-btn" type="button" data-back data-i18n-attr="aria-label=common.back"><span class="ib-ico" data-icon="back"></span></button>
-        <h2 id="lobby-title" data-i18n="lobby.title">線上競速</h2>
+        <h2 id="lobby-title">線上競速</h2>
         <span class="conn" id="conn"><span class="conn-dot"></span><span id="conn-text"></span></span>
         <button class="btn small" id="b-reconnect" type="button" hidden data-i18n="conn.retry">重新連線</button>
       </div>
@@ -148,8 +147,6 @@
             <div class="row"><input class="field" id="nick" type="text" maxlength="12" autocomplete="nickname" data-i18n-attr="placeholder=lobby.nickPh"><button class="btn small" id="b-nick-rand" type="button" data-i18n="lobby.random">換一個</button></div>
             <h3 data-i18n="lobby.create">開新房間</h3>
             <input class="field" id="room-name" type="text" maxlength="20" data-i18n-attr="placeholder=lobby.roomName;aria-label=lobby.roomName">
-            <div class="field-label" id="lb-type" data-i18n="lobby.type">玩法</div>
-            <div id="new-type" aria-labelledby="lb-type"></div>
             <div class="field-label" id="lb-tier" data-i18n="lobby.tier">難度</div>
             <div id="new-tier" aria-labelledby="lb-tier"></div>
             <div class="switch-row"><span id="lb-private" data-i18n="lobby.private">私人房間（只能用邀請連結進來）</span><button type="button" id="new-private" aria-labelledby="lb-private"></button></div>

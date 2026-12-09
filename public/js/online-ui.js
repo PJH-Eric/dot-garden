@@ -17,7 +17,10 @@
   $('#b-nick-rand').addEventListener('click', function () { var n = randomNick(); $('#nick').value = n; S.nick = n; });
 
   /* ------------------------------------------------------------ 開房選項 */
-  var newType = UI.seg('#new-type', { value: 'flow', items: function () { return LV.TYPES.map(function (ty) { return { value: ty, html: '<span class="sw" style="width:10px;height:10px;border-radius:50%;background:' + App.TYPE_COLOR[ty] + '"></span>' + t('type.' + ty) }; }); } });
+  /* 大廳只服務從首頁選定的那一個玩法：只列同玩法的房間、開房不能改玩法 */
+  var lobbyType = 'flow';
+  function setLobbyType(type) { if (LV.TYPES.indexOf(type) >= 0) lobbyType = type; paintLobbyTitle(); }
+  function paintLobbyTitle() { $('#lobby-title').textContent = t('type.' + lobbyType) + '・' + t('lobby.title'); }
   var newTier = UI.seg('#new-tier', { value: 1, items: function () { return [0, 1, 2, 3, 4].map(function (i) { return { value: i, label: t('tier.' + i) }; }); } });
   var newPrivate = UI.toggle('#new-private', { value: false });
 
@@ -43,8 +46,8 @@
   /* ------------------------------------------------------------ 大廳 */
   App.hooks['s-lobby'] = {
     enter: function (opts) {
-      if (opts && opts.lang) { renderRooms(lastRooms); return; }
-      newType.rebuild(); newTier.rebuild();
+      if (opts && opts.lang) { paintLobbyTitle(); renderRooms(allRooms); return; }
+      newTier.rebuild(); paintLobbyTitle();
       $('#nick').value = S.nick || randomNick();
       if (O.status === 'connected') O.fire('lobby:subscribe');
       else O.connect().catch(function () { /* 狀態列會顯示 */ });
@@ -54,9 +57,10 @@
       if (to !== 's-play') O.disconnect(); // 離開線上模式就斷線，不在背景連著
     }
   };
-  var lastRooms = [];
+  var lastRooms = [], allRooms = [];
   function renderRooms(list) {
-    lastRooms = list || [];
+    lastRooms = (list || []).filter(function (r) { return r.type === lobbyType; });
+    allRooms = list || [];
     var box = $('#room-list'); box.innerHTML = '';
     $('#room-count').textContent = lastRooms.length;
     if (!lastRooms.length) { box.appendChild(h('p', { class: 'empty', text: t('lobby.empty') })); return; }
@@ -64,7 +68,7 @@
       var it = h('div', { class: 'room-item' });
       var main = h('div', { class: 'ri-main' });
       main.appendChild(h('b', { text: r.name || r.code }));
-      main.appendChild(h('small', { text: t('type.' + r.type) + '・' + t('tier.' + r.tier) + '・' + t('lobby.players', { n: r.players, m: r.max }) + '・' + t(r.phase === 'race' ? 'lobby.playing' : 'lobby.waiting') }));
+      main.appendChild(h('small', { text: t('tier.' + r.tier) + '・' + t('lobby.players', { n: r.players, m: r.max }) + '・' + t(r.phase === 'race' ? 'lobby.playing' : 'lobby.waiting') }));
       it.appendChild(main);
       var row = h('div', { class: 'row' });
       var full = r.players >= r.max || r.phase === 'race';
@@ -82,14 +86,14 @@
 
   $('#b-create').addEventListener('click', function () {
     S.nick = nick();
-    O.send('room:create', { name: S.nick, roomName: $('#room-name').value, private: newPrivate.value, type: newType.value, tier: newTier.value }).then(function (r) {
+    O.send('room:create', { name: S.nick, roomName: $('#room-name').value, private: newPrivate.value, type: lobbyType, tier: newTier.value }).then(function (r) {
       if (!r.ok) return UI.toast(errText(r.code));
       if (w.GameAnalytics) w.GameAnalytics.track('room_create', { mode: 'online' });
     });
   });
   function joinRoom(code, role, token) {
     S.nick = nick();
-    return O.send('room:join', { code: code, role: role, token: token, name: S.nick }).then(function (r) {
+    return O.send('room:join', { code: code, role: role, token: token, name: S.nick, type: token ? undefined : lobbyType }).then(function (r) {
       if (!r.ok) { UI.toast(errText(r.code)); return r; }
       if (w.GameAnalytics) w.GameAnalytics.track('room_join', { mode: 'online', via: token ? 'invite_link' : 'lobby' });
       if (r.downgraded) UI.toast(t('inv.playerSub'));
@@ -133,6 +137,7 @@
       var gate = $('#invite-gate');
       if (!r.ok && e.token) { UI.toast(errText(r.code)); R.entry = null; gate.hidden = true; return; }
       e.role = r.ok ? r.role : 'player';
+      if (r.ok && r.room) setLobbyType(r.room.type);
       $('#invite-note').textContent = t('lobby.inviteNote', { code: e.code, role: t(e.role === 'spectator' ? 'inv.spec' : 'inv.player') });
       gate.hidden = false;
       $('#nick').focus();
@@ -190,6 +195,7 @@
   O.on('room:sync', function (v) {
     var first = !R.view;
     R.view = v;
+    setLobbyType(v.type);
     if (first) { enterRoomScreen(); renderChatAll(v.chat); saveResume(); }
     renderSummary();
     if (v.phase === 'race' && v.round !== R.round) startRace(v);
@@ -279,9 +285,7 @@
     c.appendChild(seatList(v, true));
     if (me().host) {
       c.appendChild(h('div', { class: 'field-label', text: t('room.settings') }));
-      var ts = h('div'); c.appendChild(ts);
-      UI.seg(ts, { value: v.type, items: function () { return LV.TYPES.map(function (ty) { return { value: ty, label: t('type.' + ty) }; }); }, onChange: function (x) { O.fire('room:options', { type: x }); } });
-      var tr = h('div'); tr.style.marginTop = '8px'; c.appendChild(tr);
+      var tr = h('div'); c.appendChild(tr);
       UI.seg(tr, { value: v.tier, items: function () { return [0, 1, 2, 3, 4].map(function (i) { return { value: i, label: t('tier.' + i) }; }); }, onChange: function (x) { O.fire('room:options', { tier: +x }); } });
     } else c.appendChild(h('p', { class: 'muted', text: t('type.' + v.type) + '・' + t('tier.' + v.tier) + '・' + t('room.waitHost') }));
     var btns = h('div', { class: 'btns' });
@@ -499,11 +503,11 @@
   }
 
   w.addEventListener('langchange', function () {
-    newType.rebuild(); newTier.rebuild();
+    newTier.rebuild(); paintLobbyTitle(); renderRooms(allRooms);
     if (R.view) { renderSummary(); if (R.view.phase === 'wait') showWait(); else if (R.view.phase === 'race') renderRaceWait(); else if (R.view.phase === 'over' && !$('#ov-result').hidden) showOver(); }
     var cs = $('#chat-log'); if (R.view) renderChatAll(R.view.chat); void cs;
   });
 
   /* 從玩法的模式頁進來時，開房預設選該玩法 */
-  w.OnlineUI = { leaveRoom: function () { leaveRoom(false); }, presetType: function (type) { if (LV.TYPES.indexOf(type) >= 0) newType.set(type, true); } };
+  w.OnlineUI = { leaveRoom: function () { leaveRoom(false); }, presetType: setLobbyType };
 }(window));
