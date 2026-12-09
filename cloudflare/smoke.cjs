@@ -1,4 +1,4 @@
-/* cloudflare/smoke.cjs — 對 Cloudflare 備援後端（wrangler dev 或已部署的 workers.dev）跑一場完整線上對局
+/* cloudflare/smoke.cjs — 對任一後端（Render、Cloudflare 備援、wrangler dev）跑一場完整線上對局
  * 用法：node cloudflare/smoke.cjs [https://dot-garden-backup.eric-games.workers.dev]
  * 預設連 http://127.0.0.1:8787（先 npx wrangler dev --port 8787）。只用 WebSocket，與前端備援連線方式相同。
  */
@@ -38,6 +38,6 @@ function client(id, name) {
   await until(() => a.last.phase === 'over');
   assert.strictEqual(a.last.standings[0].name, 'Bob');
   a.close(); b.close();
-  console.log('Cloudflare 備援後端實測通過：', URL);
+  console.log('線上對局實測通過：', URL);
   process.exit(0);
 })().catch(e => { console.error('失敗：', e.message); process.exit(1); });

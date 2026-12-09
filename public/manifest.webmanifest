@@ -1,0 +1,24 @@
+{
+  "name": "點點花園",
+  "short_name": "點點花園",
+  "description": "四種連點解謎：花徑相連、點點消消、一筆繞園、點點成畫",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F5F0E7",
+  "theme_color": "#F5F0E7",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
