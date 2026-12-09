@@ -723,3 +723,47 @@ body .lc-root { --lc-accent: var(--sage-btn); }
   #s-select .tier-tabs .ui-seg-item { min-height: 34px; padding: 0 10px; }
 }
 @media (max-width: 560px) { #s-select .tier-tabs { flex-wrap: nowrap; gap: 4px; } #s-select .tier-tabs .ui-seg-item { padding: 0 9px; font-size: .88rem; min-height: 38px; } }
+
+/* 平板直向：主視覺置頂橫排，模式卡在下方兩欄放大，避免擠在左上角 */
+@media (min-width: 600px) and (orientation: portrait) {
+  .modes.split { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+  .modes.split > .mode-hero { flex-direction: row; align-items: center; position: static; padding: 18px; }
+  .modes.split > .mode-hero .hero-art { width: 46%; flex: none; }
+  .modes.split > .mode-hero .hero-txt b { font-size: 1.5rem; }
+  .modes.split > .mode-list, .modes.split > .streak { grid-column: 1; }
+  .modes.split > .mode-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .modes.split .mode-opt { min-height: 120px; padding: 20px; }
+  .modes.split .mode-opt b { font-size: 1.25rem; }
+  .modes.split .mode-opt small { font-size: .95rem; }
+}
+/* 大螢幕：放大模式卡與字級，填滿畫面 */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .modes.split { max-width: 1120px; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); gap: 20px; }
+  .modes.split .mode-opt { min-height: 132px; padding: 22px; }
+  .modes.split .mode-opt b { font-size: 1.3rem; }
+  .modes.split .mode-opt small { font-size: 1rem; }
+  .modes.split > .mode-list { gap: 16px; }
+}
+
+/* 等待室卡片：平板／桌機放大，不再縮在畫面中間一小塊 */
+@media (min-width: 600px) and (min-height: 600px) {
+  .wait-ov:not(.peek) .wait-scroll { width: min(600px, 100%); }
+  .wait-ov:not(.peek) .wait-card { padding: 24px; }
+  .wait-ov:not(.peek) .wait-card h3 { font-size: 1.35rem; }
+  .wait-ov:not(.peek) .seat { padding: 10px 14px; font-size: 1.05rem; }
+  .wait-ov:not(.peek) .wait-card .btn { min-height: 48px; font-size: 1.05rem; }
+}
+/* 極窄手機（≤360px）：語言鈕只留圖示，讓頁面標題有空間 */
+@media (max-width: 360px) {
+  .topbar .lang-btn .lang-code { display: none; }
+  .topbar .lang-btn { padding: 0; width: 40px; justify-content: center; }
+}
+@media (max-width: 360px) {
+  .main:has(.wait-ov:not([hidden]):not(.peek)) .hud-time { display: none; }
+}
+@media (max-width: 360px) { .hud-title h2 { font-size: .92rem; } .hud { gap: 4px; } }
+
+/* 平板直向／大螢幕：彈窗、暫停、結算卡片等比放大，避免在大畫面上縮成一小塊 */
+@media (min-width: 700px) and (min-height: 1000px) {
+  .modal-card, .ov-card, .res-inner { zoom: 1.25; }
+}
