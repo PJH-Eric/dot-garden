@@ -36,6 +36,7 @@
     /* 斷線重連：回到原本的房間 */
     if (R.view && R.view.code) O.send('room:join', { code: R.view.code, name: nick() }).then(function (res) { if (!res.ok) roomGone(res.code); });
     if (R.entry && R.entry.pending) checkInvite();
+    if (R.resume && !R.view) { var code = R.resume; R.resume = null; O.send('room:join', { code: code, name: nick() }).then(function (res) { if (!res.ok) clearResume(); }); }
   });
   $('#b-reconnect').addEventListener('click', function () { O.connect().catch(function () { /* 狀態列會顯示 */ }); });
 
@@ -100,6 +101,21 @@
     if (c.length >= 4) joinRoom(c, 'player');
   });
   $('#join-code').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#b-join').click(); });
+
+  /* ------------------------------------------------------------ 重新整理後回到原房間（伺服器保留座位 30 秒） */
+  var RESUME_KEY = 'dot-garden:resume';
+  function saveResume() { try { if (R.view) w.sessionStorage.setItem(RESUME_KEY, JSON.stringify({ code: R.view.code, at: Date.now() })); } catch (e) { /* 忽略 */ } }
+  function clearResume() { try { w.sessionStorage.removeItem(RESUME_KEY); } catch (e) { /* 忽略 */ } }
+  w.setInterval(function () { if (R.view) saveResume(); }, 4000);
+  w.addEventListener('pagehide', saveResume);
+  (function () {
+    var r = null;
+    try { r = JSON.parse(w.sessionStorage.getItem(RESUME_KEY) || 'null'); } catch (e) { /* 忽略 */ }
+    if (r && r.code && Date.now() - r.at < 28000 && !/[?&]room=/.test(w.location.search)) {
+      R.resume = r.code;
+      w.setTimeout(function () { App.show('s-lobby'); }, 0);
+    } else clearResume();
+  }());
 
   /* ------------------------------------------------------------ 邀請連結進場：先停在大廳確認暱稱 */
   (function () {
@@ -167,13 +183,14 @@
     Game.stop();
     var bp = $('#b-pause'); bp.querySelector('.ib-ico').innerHTML = UI.icon('pause'); bp.setAttribute('aria-label', t('hud.pause')); bp.title = t('hud.pause');
     R.view = null; R.round = 0;
+    clearResume();
     App.mode = 'solo';
   }
 
   O.on('room:sync', function (v) {
     var first = !R.view;
     R.view = v;
-    if (first) { enterRoomScreen(); renderChatAll(v.chat); }
+    if (first) { enterRoomScreen(); renderChatAll(v.chat); saveResume(); }
     renderSummary();
     if (v.phase === 'race' && v.round !== R.round) startRace(v);
     else if (v.phase === 'wait') showWait();
