@@ -267,13 +267,18 @@
     if (cfg.mode === 'daily') return t('hud.daily', { type: t('type.' + cfg.type) });
     return t('hud.online', { type: t('type.' + cfg.type), tier: t('tier.' + cfg.puzzle.tier) });
   }
+  function subFor(cfg) {
+    if (cfg.mode === 'daily') return t('daily.date', { d: cfg.date });
+    if (cfg.subFn) return cfg.subFn();
+    return t('tier.' + (cfg.puzzle.tier || 0));
+  }
   function begin(cfg) {
     stop(true);
     App.mode = cfg.mode;
     G = { cfg: cfg, type: cfg.type, puzzle: cfg.puzzle, acc: 0, runAt: 0, hints: 0, hintsMax: cfg.mode === 'online' ? 0 : HINTS[cfg.type], startedAt: Date.now(), onProgress: cfg.onProgress, timeFn: cfg.timeFn, over: false };
     $('#ov-result').hidden = true; $('#ov-pause').hidden = true;
     $('#play-title').textContent = titleFor(cfg);
-    $('#hud-sub').textContent = cfg.sub || t('tier.' + (cfg.puzzle.tier || 0));
+    $('#hud-sub').textContent = subFor(cfg);
     $('#hud-moves').hidden = cfg.type !== 'dots'; $('#goals').hidden = cfg.type !== 'dots';
     $('#zoom-ctl').hidden = !(cfg.type === 'pix' || (cfg.type === 'flow' && cfg.puzzle.w >= 8));
     $('#b-undo').dataset.off = cfg.type === 'dots' ? '1' : '';
@@ -330,23 +335,27 @@
     var cfg = G.cfg, type = G.type, starsN = won ? starsFor(type, info) : 0, best = null, newBest = false;
     if (won && cfg.mode === 'solo') { var r = S.saveLevel(type, cfg.idx, starsN, ms); newBest = r.newBest; best = S.level(type, cfg.idx).time; }
     if (won && cfg.mode === 'daily') { newBest = S.saveDaily(cfg.date, type, ms) && S.daily(cfg.date)[type] === ms; }
-    var stats = [{ label: t('res.time'), value: fmt(ms), isNew: newBest }];
-    if (best != null && !newBest) stats.push({ label: t('res.best'), value: fmt(best) });
-    if (type === 'dots') { stats.push({ label: t('res.moves'), value: info.movesLeft != null ? info.movesLeft : 0 }); stats.push({ label: t('res.score'), value: info.score }); }
-    else if (type === 'pix') stats.push({ label: t('res.miss'), value: info.misses || 0 });
-    else stats.push({ label: t('res.hints'), value: info.hints || 0 });
+    var mkStats = function () {
+      var stats = [{ label: t('res.time'), value: fmt(ms), isNew: newBest }];
+      if (best != null && !newBest) stats.push({ label: t('res.best'), value: fmt(best) });
+      if (type === 'dots') { stats.push({ label: t('res.moves'), value: info.movesLeft != null ? info.movesLeft : 0 }); stats.push({ label: t('res.score'), value: info.score }); }
+      else if (type === 'pix') stats.push({ label: t('res.miss'), value: info.misses || 0 });
+      else stats.push({ label: t('res.hints'), value: info.hints || 0 });
+      return stats;
+    };
     var hasNext = cfg.mode === 'solo' && cfg.idx + 1 < LV.COUNT[type];
-    Result.show({
+    var build = function () { return {
       title: won ? t(cfg.mode === 'daily' ? 'res.daily' : 'res.win') : t('res.lose'),
       sub: titleFor(cfg) + '・' + t('tier.' + cfg.puzzle.tier),
       stars: won ? starsN : 0,
-      stats: stats,
-      thumb: won ? G.view.root : null,
+      stats: mkStats(),
+      thumb: won && G ? G.view.root : null,
       next: won && hasNext ? { label: t('res.next'), fn: function () { Game.startLevel(type, cfg.idx + 1); } } : null,
       again: { label: won ? t('res.again') : t('res.retry'), primary: !won || !hasNext, fn: function () { Game.restart(); } },
       room: null,
       home: function () { Game.stop(); show('s-home'); }
-    });
+    }; };
+    Result.show(build(), build);
   }
 
   function petals() {
@@ -366,7 +375,8 @@
 
   /* ---- 結算 overlay ---- */
   var Result = {
-    show: function (o) {
+    show: function (o, build) {
+      Result.build = build || null;
       $('#res-title').textContent = o.title;
       $('#res-sub').textContent = o.sub || '';
       $('#res-stars').innerHTML = o.stars == null ? '' : stars(o.stars);
@@ -393,7 +403,7 @@
       var sc = $('#res-scroll'); if (sc._ui) { sc._ui.vp.scrollTop = 0; sc._ui.update(); }
       w.setTimeout(function () { (o.next ? bn : ba).focus(); }, 60);
     },
-    hide: function () { $('#ov-result').hidden = true; }
+    hide: function () { $('#ov-result').hidden = true; Result.build = null; }
   };
   App.Result = Result;
 
@@ -444,7 +454,7 @@
 
   var Game = {
     startLevel: function (type, idx) { begin({ mode: 'solo', type: type, idx: idx, puzzle: LV.get(type, idx) }); },
-    startDaily: function (type, date) { begin({ mode: 'daily', type: type, date: date, puzzle: LV.daily(type, date), sub: t('daily.date', { d: date }) }); },
+    startDaily: function (type, date) { begin({ mode: 'daily', type: type, date: date, puzzle: LV.daily(type, date) }); },
     startOnline: function (cfg) { cfg.mode = 'online'; begin(cfg); },
     restart: function () {
       if (!G) return;
@@ -533,7 +543,8 @@
   w.addEventListener('langchange', function () {
     syncLang();
     if (screenHooks[current] && screenHooks[current].enter) screenHooks[current].enter({ lang: true });
-    if (G) { $('#play-title').textContent = titleFor(G.cfg); if (G.lastStatus) onChange(G.type, G.lastStatus); }
+    if (G) { $('#play-title').textContent = titleFor(G.cfg); $('#hud-sub').textContent = subFor(G.cfg); if (G.lastStatus) onChange(G.type, G.lastStatus); }
+    if (!$('#ov-result').hidden && Result.build) Result.show(Result.build(), Result.build);
     if (!$('#m-settings').hidden) buildSettings();
     typeSeg.rebuild(); tierSeg.rebuild();
   });

@@ -190,7 +190,7 @@
     var spectator = !isPlayer();
     Game.startOnline({
       type: v.type, puzzle: puzzle, startAt: v.startAt, clock: O.serverNow, locked: spectator,
-      sub: (v.name || t('room.code') + ' ' + v.code) + '・' + t('room.limit', { m: Math.round(v.limitMs / 60000) }),
+      subFn: function () { return (v.name || t('room.code') + ' ' + v.code) + '・' + t('room.limit', { m: Math.round(v.limitMs / 60000) }); },
       timeFn: function () {
         var mine = myResult();
         if (mine && mine.finished) return mine.ms;
@@ -483,7 +483,7 @@
 
   w.addEventListener('langchange', function () {
     newType.rebuild(); newTier.rebuild();
-    if (R.view) { renderSummary(); if (R.view.phase === 'wait') showWait(); else if (R.view.phase === 'race') renderRaceWait(); }
+    if (R.view) { renderSummary(); if (R.view.phase === 'wait') showWait(); else if (R.view.phase === 'race') renderRaceWait(); else if (R.view.phase === 'over' && !$('#ov-result').hidden) showOver(); }
     var cs = $('#chat-log'); if (R.view) renderChatAll(R.view.chat); void cs;
   });
 
