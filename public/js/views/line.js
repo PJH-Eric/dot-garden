@@ -63,7 +63,7 @@
       return false;
     }
 
-    var activeId = null, startPt = -1;
+    var activeId = null, startPt = -1, lastPos = null;
     root.addEventListener('pointerdown', function (e) {
       if (zoom.onDown(e)) { activeId = null; dragging = false; return; }
       if (activeId != null || locked) return;
@@ -71,7 +71,7 @@
       var i = nearest(e.clientX, e.clientY, 8);
       if (i < 0) return;
       e.preventDefault();
-      activeId = e.pointerId; root.setPointerCapture(e.pointerId);
+      activeId = e.pointerId; root.setPointerCapture(e.pointerId); lastPos = { x: e.clientX, y: e.clientY };
       startPt = i;
       var end = seq.length ? seq[seq.length - 1] : -1;
       if (!seq.length || i === end) { dragging = true; tryVisit(i); }
@@ -84,8 +84,13 @@
     root.addEventListener('pointermove', function (e) {
       if (zoom.onMove(e)) return;
       if (e.pointerId !== activeId || !dragging) return;
-      var i = nearest(e.clientX, e.clientY, 5.5);
-      if (i >= 0) tryVisit(i);
+      // 快速拖曳：沿上一個位置到目前位置每約 8px 取樣，不漏掉中間的節點
+      var from = lastPos || { x: e.clientX, y: e.clientY }, n = Math.min(40, Math.max(1, Math.ceil(Math.hypot(e.clientX - from.x, e.clientY - from.y) / 8)));
+      for (var k = 1; k <= n && !locked; k++) {
+        var i = nearest(from.x + (e.clientX - from.x) * k / n, from.y + (e.clientY - from.y) * k / n, 5.5);
+        if (i >= 0) tryVisit(i);
+      }
+      lastPos = { x: e.clientX, y: e.clientY };
     });
     function up(e) { zoom.onUp(e); if (e.pointerId === activeId) { activeId = null; dragging = false; } }
     root.addEventListener('pointerup', up);

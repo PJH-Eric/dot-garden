@@ -148,17 +148,20 @@
       }
     }
 
-    var activeId = null;
+    var activeId = null, lastPos = null;
     root.addEventListener('pointerdown', function (e) {
       if (zoom.onDown(e)) { path = []; loop = false; activeId = null; render(); return; }
       if (activeId != null) return;
       root.classList.remove('kbd');
-      if (start(cellAt(e.clientX, e.clientY))) { activeId = e.pointerId; root.setPointerCapture(e.pointerId); e.preventDefault(); }
+      if (start(cellAt(e.clientX, e.clientY))) { lastPos = { x: e.clientX, y: e.clientY }; activeId = e.pointerId; root.setPointerCapture(e.pointerId); e.preventDefault(); }
     });
     root.addEventListener('pointermove', function (e) {
       if (zoom.onMove(e)) return;
       if (e.pointerId !== activeId) return;
-      extend(cellAt(e.clientX, e.clientY, true));
+      // 快速拖曳：沿上一個位置到目前位置每約 8px 取樣，不漏掉中間的點
+      var from = lastPos || { x: e.clientX, y: e.clientY }, n = Math.min(40, Math.max(1, Math.ceil(Math.hypot(e.clientX - from.x, e.clientY - from.y) / 8)));
+      for (var k = 1; k <= n; k++) extend(cellAt(from.x + (e.clientX - from.x) * k / n, from.y + (e.clientY - from.y) * k / n, true));
+      lastPos = { x: e.clientX, y: e.clientY };
     });
     function up(e) { zoom.onUp(e); if (e.pointerId === activeId) { activeId = null; commit(); } }
     root.addEventListener('pointerup', up);
