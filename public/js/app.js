@@ -304,7 +304,7 @@
   }
   function hudTitle(cfg) { return (cfg.mode === 'random' || cfg.mode === 'daily') ? t('type.' + cfg.type) : titleFor(cfg); }
   function subFor(cfg) {
-    if (cfg.mode === 'random') return t('mode.random') + '・' + t('tier.' + (cfg.puzzle.tier || 0));
+    if (cfg.mode === 'random') return t('tier.' + (cfg.puzzle.tier || 0)) + '・' + t('mode.random');
     if (cfg.mode === 'daily') return t('mode.daily') + '・' + cfg.date;
     if (cfg.subFn) return cfg.subFn();
     return t('tier.' + (cfg.puzzle.tier || 0));

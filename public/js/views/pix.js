@@ -105,8 +105,8 @@
     root.addEventListener('pointermove', function (e) {
       if (zoom.onMove(e)) return;
       if (e.pointerId !== activeId || locked) return;
-      var r = pick(e.clientX, e.clientY, 14);
-      if (r.nextNear) connect(done);
+      // 快速拖曳可能一次劃過連續幾個點：在範圍內就連續連線（最多 6 個，避免卡死）
+      for (var k = 0; k < 6 && !locked; k++) { if (!pick(e.clientX, e.clientY, 14).nextNear || !connect(done)) break; }
     });
     function up(e) { zoom.onUp(e); if (e.pointerId === activeId) activeId = null; }
     root.addEventListener('pointerup', up);

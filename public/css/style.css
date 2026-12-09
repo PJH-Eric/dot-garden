@@ -469,3 +469,22 @@ body.reduce-motion *, body.reduce-motion *::before { animation: none !important;
 .pips i:nth-child(4) { height: 17px; } .pips i:nth-child(5) { height: 21px; }
 .pips i.on { background: var(--sage); }
 @media (prefers-reduced-motion: reduce) { .mode-opt, .mode-opt::after { transition: none; } .mode-opt:hover { transform: none; } }
+
+/* ---- 點點成畫：點與連線精緻化（柔和外圈、陰影、已連點轉綠、連線圓潤） ---- */
+.pix .pd { fill: #4A453F; stroke: var(--paper); stroke-width: .3; filter: drop-shadow(0 .25px .35px rgba(60, 50, 30, .35)); transition: fill .25s ease; }
+.pix .pd.on { fill: var(--sage); stroke: #fff; stroke-width: .25; }
+.pix .pd.glow { fill: var(--rose); stroke: #fff; stroke-width: .35; filter: drop-shadow(0 0 .9px var(--rose)); }
+.pix .seg { stroke: var(--sage-2); stroke-width: .6; stroke-linecap: round; opacity: .9; }
+.pix .cursor { fill: none; stroke: var(--sage); stroke-width: .35; stroke-dasharray: .8 .6; }
+.pix.revealed .seg { stroke: rgba(60, 58, 54, .4); }
+@media (prefers-reduced-motion: reduce) { .pix .pd { transition: none; } .pix .pd.glow { animation: none; } }
+
+/* ---- 其他玩法的點：與點點成畫一致的精緻質感（白色外圈、柔和陰影、轉場） ---- */
+.flow .end { stroke: #fff; stroke-width: .5; filter: drop-shadow(0 .5px .6px rgba(60, 50, 30, .28)); }
+.dots .dot { stroke: #fff; stroke-width: .35; filter: drop-shadow(0 .4px .5px rgba(60, 50, 30, .25)); transition: filter .2s ease; }
+.dots .dot.on { filter: drop-shadow(0 0 1.4px rgba(60, 50, 30, .45)); }
+.dots .grid-dot { fill: var(--line-2); opacity: .8; }
+.line .pt { filter: drop-shadow(0 .3px .4px rgba(60, 50, 30, .22)); transition: fill .25s ease, stroke .25s ease; }
+.line .pt.head { filter: drop-shadow(0 0 1.2px var(--rose)); }
+.line .pt.spent { filter: drop-shadow(0 0 .8px rgba(92, 138, 105, .5)); }
+@media (prefers-reduced-motion: reduce) { .dots .dot, .line .pt { transition: none; } }
