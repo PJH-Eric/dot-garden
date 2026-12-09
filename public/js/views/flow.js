@@ -12,7 +12,7 @@
     for (var i = 0; i < n; i++) {
       K.svg('rect', { x: (i % W) * S + 0.4, y: Math.floor(i / W) * S + 0.4, width: S - 0.8, height: S - 0.8, rx: 1.6, class: 'cell' }, gBg);
     }
-    var paths = [], base = null, cur = -1, undo = [], locked = false, hints = 0, cursor = 0, penDown = false, lastStatus = null;
+    var paths = [], base = null, cur = -1, undo = [], locked = false, hints = 0, cursor = p.ends[0] ? p.ends[0][0] : 0, penDown = false, lastStatus = null;
     for (i = 0; i < k; i++) paths.push([]);
     var zoom = K.zoomer(root, [0, 0, W * S, H * S]);
 
@@ -159,6 +159,17 @@
     /* ---- 鍵盤 ---- */
     function key(e) {
       if (locked) return false;
+      // Tab／Shift+Tab：游標跳到下一個／上一個還沒連好的端點
+      if (e.key === 'Tab') {
+        var list = [];
+        for (var c = 0; c < k; c++) if (!complete(c)) list.push(p.ends[c][0], p.ends[c][1]);
+        if (!list.length) return false;
+        var at = list.indexOf(cursor), stp = e.shiftKey ? -1 : 1;
+        if (penDown) { penDown = false; finish(); }
+        cursor = list[at < 0 ? (stp > 0 ? 0 : list.length - 1) : (at + stp + list.length) % list.length];
+        root.classList.add('kbd'); render();
+        return true;
+      }
       var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (d) {
         root.classList.add('kbd');

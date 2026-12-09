@@ -530,13 +530,35 @@
   w.Game = Game;
 
   /* ------------------------------------------------------------ 鍵盤 */
+  /* 選單頁鍵盤：Esc／Backspace 返回；數字鍵直接選第 N 個選項 */
+  function menuKey(e) {
+    var k = e.key;
+    if ((k === 'Escape' || k === 'Backspace') && current !== 's-home') { e.preventDefault(); goBack(); return; }
+    if (/^[1-9]$/.test(k) && !e.shiftKey) {
+      var sel = { 's-home': '#mode-grid .mode-card', 's-mode': '#mode-list .mode-opt', 's-random': '#rand-list .mode-opt' }[current];
+      var list = sel ? doc.querySelectorAll(sel) : [];
+      var el = list[+k - 1];
+      if (el) { e.preventDefault(); el.click(); }
+    }
+  }
+  /* 結算頁鍵盤：N 下一關／再來一題、R 再來一局、B 返回、H 回首頁、Enter 主要按鈕 */
+  function resultKey(e) {
+    if (e.target.closest && e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
+    var k = e.key.toLowerCase(), pick = function (id) { var b = $(id); if (b && !b.hidden && !b.disabled) { e.preventDefault(); b.click(); return true; } return false; };
+    if (k === 'enter') { pick('#b-r-next') || pick('#b-r-again'); }
+    else if (k === 'n') pick('#b-r-next');
+    else if (k === 'r') pick('#b-r-again');
+    else if (k === 'b') pick('#b-r-back') || pick('#b-r-room');
+    else if (k === 'h') pick('#b-r-home');
+  }
   doc.addEventListener('keydown', function (e) {
     if (UI.topModal() || doc.querySelector('.result-share-dialog-layer') || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (current !== 's-play' || !G) return;
-    var tag = (e.target.tagName || '').toLowerCase();
-    if (tag === 'input' || tag === 'textarea') return;
+    var tag0 = (e.target.tagName || '').toLowerCase();
+    if (tag0 === 'input' || tag0 === 'textarea' || tag0 === 'select') return;
+    if (current !== 's-play') { menuKey(e); return; }
+    if (!G) return;
     if (!$('#ov-pause').hidden) { if (e.key === 'Escape') { e.preventDefault(); resume(); } return; }
-    if (!$('#ov-result').hidden) return;
+    if (!$('#ov-result').hidden) { resultKey(e); return; }
     if (e.key === 'Escape') { e.preventDefault(); if (App.mode !== 'online') pause(); return; }
     if (!$('#countdown').hidden && !$('#countdown').classList.contains('go')) return;
     if (G.over) return;
