@@ -2,7 +2,8 @@
  *
  * 關卡都由「玩法＋關卡編號」決定性產生，瀏覽器與伺服器算出來一模一樣。
  * 難度：0 幼幼、1 簡單、2 普通、3 困難。
- * 數量：flow／dots／line 各 200 關（每難度 50），pix 100 張（每難度 25）。
+ * 數量：每種玩法 500 關（5 個難度 × 每難度 100 關）。pix 只有 100 張插畫（每難度 25 張），
+ *       同一張畫會以 4 種不同點數出現，其中 2 次左右鏡像，後半 50 關編號倒著走。
  */
 (function (root) {
   'use strict';
@@ -15,7 +16,7 @@
   var R = DG.rng;
 
   var TYPES = ['flow', 'dots', 'line', 'pix'];
-  var COUNT = { flow: 250, dots: 250, line: 250, pix: 125 };
+  var COUNT = { flow: 500, dots: 500, line: 500, pix: 500 };
   var TIERS = 5;
   function perTier(type) { return COUNT[type] / TIERS; }
   function tierOf(type, idx) { return Math.min(TIERS - 1, Math.floor(idx / perTier(type))); }
@@ -61,7 +62,8 @@
     var colors = t < 0.5 ? P.colors[0] : P.colors[1];
     var def = { w: w, h: h, colors: colors, moves: P.moves, seed: seed, stones: [], ice: [], anchors: [], goals: [] };
     /* 機關依關卡進度逐一登場；idx 為 null（每日／線上）時依難度隨機 */
-    var g = idx == null ? tier * 50 + rng.int(50) : idx;
+    /* 機關登場節奏以「每難度 50 關」為基準；關卡數加倍後把編號換算回同一個尺度 */
+    var g = idx == null ? tier * 50 + rng.int(50) : Math.floor(idx / 2);
     var useStone = g >= 55 && rng.next() < (tier >= 4 ? 0.8 : 0.55);
     var useIce = g >= 70 && rng.next() < (tier >= 4 ? 0.75 : 0.6);
     var useAnchor = g >= 105 && rng.next() < (tier >= 4 ? 0.7 : 0.55);
@@ -123,13 +125,25 @@
 
   /* ---------------------------------------------------------------- pix */
   var PIX_DOTS = [[14, 24], [24, 38], [38, 58], [58, 90], [96, 130]];
+  /* 第 index 關：每難度 100 關共用 25 張畫（神話沿用困難的 25 張，點數加倍）。
+   * 同一張畫在難度內出現 4 次（k / 25 = 0..3），點數隨關卡遞增；奇數次左右鏡像，後半 50 關編號倒著走。 */
   function pixPuzzle(index, tier, t) {
-    var arts = DG.pixArt.list;
-    /* 神話難度沿用困難的 25 張插畫，但點數加倍、筆畫更細碎 */
-    var art = arts[index >= arts.length ? 75 + (index - arts.length) % 25 : index];
+    var arts = DG.pixArt.list, k = index % 100;
+    var art = arts[Math.min(tier, 3) * 25 + k % 25];
     var r = PIX_DOTS[tier], target = Math.round(lerp(r[0], r[1], t));
     if (art.dots) target = Math.round(lerp(r[0], r[1], t) * art.dots);
-    return DG.pix.build(art, target);
+    var p = DG.pix.build(art, target);
+    if (Math.floor(k / 25) % 2 === 1) {
+      p.flip = true;
+      p.dots = p.dots.map(function (d) { return [Math.round((100 - d[0]) * 100) / 100, d[1]]; });
+    }
+    if (k >= 50) {
+      /* 後半 50 關：編號倒著走，同一張畫會是不一樣的題目 */
+      var N = p.dots.length;
+      p.dots = p.dots.slice().reverse();
+      p.strokes = p.strokes.map(function (st) { return { from: N - 1 - st.to, to: N - 1 - st.from, closed: st.closed }; }).reverse();
+    }
+    return p;
   }
 
   /* ---------------------------------------------------------------- 對外 */

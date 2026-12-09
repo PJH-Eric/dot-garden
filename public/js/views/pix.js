@@ -13,6 +13,7 @@
     var root = K.svg('svg', { class: 'board-svg pix', viewBox: VB.join(' '), role: 'application', 'aria-roledescription': 'puzzle', tabindex: '0' });
     host.appendChild(root);
     var gArt = K.svg('g', { class: 'art' }, root), gLine = K.svg('g', null, root), gDot = K.svg('g', null, root), gNum = K.svg('g', { class: 'nums' }, root), gCur = K.svg('g', null, root);
+    if (p.flip) gArt.setAttribute('transform', 'translate(100 0) scale(-1 1)'); // 鏡像關卡：插畫跟著左右翻轉
     var done = 0, misses = 0, hints = 0, locked = false, showNext = p.tier <= 1, flashNext = false;
     var zoom = K.zoomer(root, VB, { maxZoom: gap < 2.5 ? 6 : 3.2 });
 
