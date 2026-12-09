@@ -111,4 +111,30 @@ ok('每日挑戰與線上題目：同種子同題，不同種子不同題', () =
   assert.strictEqual(rng.taipeiDate(Date.UTC(2026, 11, 8, 16, 30)), '2026-12-09');
 });
 
+ok('單機隨機：四種玩法 × 五段難度 × 多組種子都有解、同種子可重現、不同種子換題', () => {
+  for (const t of L.TYPES) {
+    for (let tier = 0; tier < 5; tier++) {
+      const seen = new Set();
+      for (let k = 0; k < 24; k++) {
+        const seed = 'rand-' + k + '-' + tier;
+        const p = L.custom(t, tier, seed);
+        assert.strictEqual(p.tier, tier, t + ' tier ' + tier);
+        assert.strictEqual(JSON.stringify(p), JSON.stringify(L.custom(t, tier, seed)), t + ' 同種子要同題');
+        seen.add(JSON.stringify(p));
+        if (t === 'flow') assert(flow.check(p, p.solution).ok, 'flow ' + seed);
+        else if (t === 'line') assert(line.check(p, p.solution).ok, 'line ' + seed);
+        else if (t === 'pix') assert(pix.check(p, p.dots.map((_, i) => i)).ok, 'pix ' + seed);
+        else {
+          const d = p.def, st = dots.create(d);
+          assert(d.goals.length >= 2 && dots.hasMove(st), 'dots ' + seed);
+          const moves = [];
+          while (!st.over) { const m = dots.bestMove(st); moves.push(m); assert(dots.apply(st, m).ok); }
+          assert(dots.replay(d, moves).ok, 'dots replay ' + seed);
+        }
+      }
+      if (t !== 'pix') assert(seen.size > 12, t + ' tier ' + tier + ' 隨機題要有變化（' + seen.size + '）');
+    }
+  }
+});
+
 console.log('規則測試全部通過（' + n + ' 組）');

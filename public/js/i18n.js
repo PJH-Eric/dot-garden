@@ -6,6 +6,7 @@
   'use strict';
   var D = {};
   D['zh-TW'] = {
+    'mode.levels': '闖關', 'mode.levels.sub': '依序解鎖，已完成 {a}/{b}', 'mode.random': '單機隨機', 'mode.random.sub': '選難度，每次都是新題目', 'mode.online': '線上競速', 'mode.online.sub': '和朋友玩同一題比誰快', 'mode.daily': '每日挑戰', 'rand.note': '挑一個難度，每次都是新題目；不影響闖關進度。', 'rand.best': '最佳 {t}・已完成 {n} 題', 'rand.none': '還沒玩過', 'hud.random': '{type}・單機隨機', 'res.nextRand': '再來一題', 'stats.random': '隨機題完成',
     'meta.title': '點點花園｜免費連點解謎・填滿連線、同色消除、一筆畫、數字連點畫',
     'app.name': '點點花園', 'app.tag': '連起每一個點，種出一座花園',
     'common.back': '返回', 'common.close': '關閉', 'common.ok': '確定', 'common.cancel': '取消',
@@ -45,6 +46,7 @@
     'net.noServer': '沒有設定伺服器', 'net.unreachable': '伺服器沒有回應', 'net.failed': '連線失敗：{msg}', 'net.dropped': '連線中斷，正在重新連線…'
   };
   D['zh-CN'] = {
+    'mode.levels': '闯关', 'mode.levels.sub': '依序解锁，已完成 {a}/{b}', 'mode.random': '单机随机', 'mode.random.sub': '选难度，每次都是新题目', 'mode.online': '在线竞速', 'mode.online.sub': '和朋友玩同一题比谁快', 'mode.daily': '每日挑战', 'rand.note': '挑一个难度，每次都是新题目；不影响闯关进度。', 'rand.best': '最佳 {t}・已完成 {n} 题', 'rand.none': '还没玩过', 'hud.random': '{type}・单机随机', 'res.nextRand': '再来一题', 'stats.random': '随机题完成',
     'meta.title': '点点花园｜免费连点解谜・填满连线、同色消除、一笔画、数字连点画',
     'app.name': '点点花园', 'app.tag': '连起每一个点，种出一座花园',
     'common.back': '返回', 'common.close': '关闭', 'common.ok': '确定', 'common.cancel': '取消',
@@ -84,6 +86,7 @@
     'net.noServer': '没有设置服务器', 'net.unreachable': '服务器没有响应', 'net.failed': '连接失败：{msg}', 'net.dropped': '连接中断，正在重新连接…'
   };
   D.en = {
+    'mode.levels': 'Levels', 'mode.levels.sub': 'Unlock in order · {a}/{b} cleared', 'mode.random': 'Solo random', 'mode.random.sub': 'Pick a difficulty, fresh puzzle every time', 'mode.online': 'Online race', 'mode.online.sub': 'Race friends on the same puzzle', 'mode.daily': 'Daily challenge', 'rand.note': 'Pick a difficulty for a fresh puzzle each time. Level progress is not affected.', 'rand.best': 'Best {t} · {n} solved', 'rand.none': 'Not played yet', 'hud.random': '{type} · Solo random', 'res.nextRand': 'Next puzzle', 'stats.random': 'Random solved',
     'meta.title': 'Dot Garden | Free dot puzzles – Flow fill, color match, one-stroke, connect-the-dots',
     'app.name': 'Dot Garden', 'app.tag': 'Connect every dot, grow a garden',
     'common.back': 'Back', 'common.close': 'Close', 'common.ok': 'OK', 'common.cancel': 'Cancel',

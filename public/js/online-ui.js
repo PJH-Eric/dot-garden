@@ -504,5 +504,6 @@
     var cs = $('#chat-log'); if (R.view) renderChatAll(R.view.chat); void cs;
   });
 
-  w.OnlineUI = { leaveRoom: function () { leaveRoom(false); } };
+  /* 從玩法的模式頁進來時，開房預設選該玩法 */
+  w.OnlineUI = { leaveRoom: function () { leaveRoom(false); }, presetType: function (type) { if (LV.TYPES.indexOf(type) >= 0) newType.set(type, true); } };
 }(window));

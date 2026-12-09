@@ -9,6 +9,7 @@
   var settings = Object.assign({}, DEFAULTS, read('settings', {}));
   var progress = read('progress', {});   // { flow: { '0': {stars, time} } }
   var daily = read('daily', {});         // { '2026-12-08': { flow: ms } }
+  var random = read('random', {});       // { 'flow:2': { best: ms, n: 完成次數 } }
   var stats = Object.assign({ playMs: 0, bestStreak: 0 }, read('stats', {}));
   var listeners = [];
 
@@ -49,9 +50,20 @@
       while (daily[d.toISOString().slice(0, 10)] && Object.keys(daily[d.toISOString().slice(0, 10)]).length) { n++; d = new Date(d.getTime() - 86400000); }
       return n;
     },
+    /** 單機隨機：每個玩法＋難度記最佳時間與完成次數 */
+    randomRec: function (type, tier) { return random[type + ':' + tier] || null; },
+    saveRandom: function (type, tier, ms) {
+      var k = type + ':' + tier, r = random[k] || (random[k] = { best: ms, n: 0 });
+      var better = r.n > 0 && ms < r.best;
+      if (ms < r.best) r.best = ms;
+      r.n++;
+      write('random', random);
+      return better;
+    },
+    randomCount: function () { return Object.keys(random).reduce(function (a, k) { return a + random[k].n; }, 0); },
     get stats() { return stats; },
     addPlay: function (ms) { stats.playMs += Math.max(0, Math.min(ms, 3600000)); write('stats', stats); },
-    resetAll: function () { progress = {}; daily = {}; stats = { playMs: 0, bestStreak: 0 }; write('progress', progress); write('daily', daily); write('stats', stats); },
+    resetAll: function () { progress = {}; daily = {}; random = {}; write('random', random); stats = { playMs: 0, bestStreak: 0 }; write('progress', progress); write('daily', daily); write('stats', stats); },
 
     get nick() { return read('nick', ''); }, set nick(v) { write('nick', v); },
     get clientId() {

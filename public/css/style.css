@@ -148,15 +148,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .lv:disabled .ico { width: 18px; height: 18px; }
 .lv:hover:not(:disabled) { border-color: var(--ink-3); }
 
-.daily, .stats, .help, .lobby { padding: 4px 14px 24px 2px; }
+.modes, .stats, .help, .lobby { padding: 4px 14px 24px 2px; }
 .lobby { padding-bottom: 88px; } /* 讓內容能捲到大廳聊天氣泡上方 */
-.daily-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
-.day-card { appearance: none; text-align: left; border: 1px solid var(--line); background: var(--paper-2); border-radius: var(--r); padding: 14px; display: flex; gap: 12px; align-items: center; cursor: pointer; min-height: 84px; }
-.day-card .dc-ico { width: 54px; height: 54px; flex: none; border-radius: 12px; background: var(--paper); }
-.day-card b { font-family: var(--serif); display: block; }
-.day-card small { color: var(--ink-2); }
-.day-card.done { background: #fff; border-color: var(--sage); }
-.day-card.done small { color: var(--sage-2); font-weight: 600; }
 .streak { font-family: var(--serif); font-size: 1.1rem; color: var(--sage-2); }
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .stat-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
@@ -452,3 +445,16 @@ body .lc-root { --lc-accent: var(--sage); --lc-bg: var(--paper-2); --lc-ink: var
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 700px) { .tools { width: 96px; } .btn.tool span[data-i18n] { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 body.reduce-motion *, body.reduce-motion *::before { animation: none !important; transition: none !important; }
+
+/* 玩法：選模式、單機隨機選難度 */
+.mode-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 12px 0; }
+.mode-opt { appearance: none; text-align: left; border: 1px solid var(--line); background: var(--paper-2); border-radius: var(--r); padding: 14px; display: flex; gap: 12px; align-items: center; cursor: pointer; color: var(--ink); font: inherit; min-height: 68px; box-shadow: var(--shadow); }
+.mode-opt:hover { background: #fff; border-color: var(--line-2); }
+.mode-opt:focus-visible { outline: 3px solid var(--sage); outline-offset: 2px; }
+.mode-opt .mo-ico { width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--paper); display: grid; place-items: center; }
+.mode-opt .mo-ico svg { width: 26px; height: 26px; }
+.mode-opt b { font-family: var(--serif); display: block; font-size: 1.05rem; }
+.mode-opt small { color: var(--ink-2); display: block; }
+.mode-opt.done { background: #fff; border-color: var(--sage); }
+.mode-opt.done small { color: var(--sage-2); font-weight: 600; }
+.streak { font-family: var(--serif); font-size: 1.1rem; color: var(--sage-2); }

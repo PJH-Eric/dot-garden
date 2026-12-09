@@ -51,6 +51,7 @@
     screenStack.pop();
     var to = screenStack[screenStack.length - 1] || 's-home';
     if (current === 's-play' && App.mode === 'solo') to = 's-select';
+    if (current === 's-play' && App.mode === 'random') to = 's-random';
     show(to, { back: true });
   }
   w.addEventListener('popstate', function () {
@@ -70,15 +71,13 @@
       var total = LV.COUNT[type], done = S.cleared(type);
       var card = h('button', { type: 'button', class: 'mode-card', 'data-type': type });
       card.innerHTML = PREVIEW[type] + '<b>' + t('type.' + type) + '</b><span>' + t('type.' + type + '.sub') + '</span><div class="prog"><i style="width:' + (done / total * 100) + '%"></i></div><small>' + t('home.progress', { a: done, b: total }) + '</small>';
-      card.addEventListener('click', function () { openSelect(type); });
+      card.addEventListener('click', function () { openMode(type); });
       g.appendChild(card);
     });
   }
   screenHooks['s-home'] = { enter: renderHome };
-  $('#b-daily').addEventListener('click', function () { show('s-daily'); });
   $('#b-help').addEventListener('click', function () { show('s-help'); });
   $('#b-stats').addEventListener('click', function () { show('s-stats'); });
-  $('#b-online').addEventListener('click', function () { show('s-lobby'); });
 
   /* ------------------------------------------------------------ 選關 */
   var sel = { type: 'flow', tier: 0 };
@@ -116,25 +115,43 @@
   }
   screenHooks['s-select'] = { enter: function () { typeSeg.rebuild(); tierSeg.rebuild(); typeSeg.set(sel.type, true); tierSeg.set(sel.tier, true); renderSelect(); } };
 
-  /* ------------------------------------------------------------ 每日挑戰 */
+  /* ------------------------------------------------------------ 玩法模式頁：闖關／單機隨機／線上競速／每日挑戰 */
+  var modeType = 'flow';
   function today() { return DG.rng.taipeiDate(); }
   function fmt(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   App.fmt = fmt;
-  function renderDaily() {
-    var d = today(), rec = S.daily(d);
-    $('#daily-date').textContent = t('daily.date', { d: d });
-    var g = $('#daily-grid'); g.innerHTML = '';
-    TYPES.forEach(function (type) {
-      var done = rec[type] != null;
-      var b = h('button', { type: 'button', class: 'day-card' + (done ? ' done' : '') });
-      b.innerHTML = '<span class="dc-ico">' + PREVIEW[type] + '</span><span><b>' + t('type.' + type) + '</b><small>' + (done ? t('daily.done', { t: fmt(rec[type]) }) : t('daily.todo')) + '</small></span>';
-      b.addEventListener('click', function () { Game.startDaily(type, d); });
-      g.appendChild(b);
-    });
+  function openMode(type) { modeType = type; show('s-mode'); }
+  function modeOpt(icon, title, sub, onClick, done) {
+    var b = h('button', { type: 'button', class: 'mode-opt' + (done ? ' done' : '') });
+    b.innerHTML = '<span class="mo-ico">' + icon + '</span><span><b>' + title + '</b><small>' + sub + '</small></span>';
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function renderMode() {
+    var type = modeType, d = today(), rec = S.daily(d), done = rec[type] != null;
+    $('#mode-title').textContent = t('type.' + type);
+    $('#mode-sub').textContent = t('type.' + type + '.sub');
+    var g = $('#mode-list'); g.innerHTML = '';
+    g.appendChild(modeOpt(UI.icon('star'), t('mode.levels'), t('mode.levels.sub', { a: S.cleared(type), b: LV.COUNT[type] }), function () { openSelect(type); }));
+    g.appendChild(modeOpt(UI.icon('dice'), t('mode.random'), t('mode.random.sub'), function () { show('s-random'); }));
+    g.appendChild(modeOpt(UI.icon('people'), t('mode.online'), t('mode.online.sub'), function () { if (w.OnlineUI) w.OnlineUI.presetType(type); show('s-lobby'); }));
+    g.appendChild(modeOpt(UI.icon('calendar'), t('mode.daily'), done ? t('daily.done', { t: fmt(rec[type]) }) : t('daily.todo'), function () { Game.startDaily(type, d); }, done));
     var st = S.streak(d);
     $('#daily-streak').textContent = st ? t('daily.streak', { n: st }) : '';
   }
-  screenHooks['s-daily'] = { enter: renderDaily };
+  screenHooks['s-mode'] = { enter: renderMode };
+
+  /* ------------------------------------------------------------ 單機隨機：選難度，每次一題新的 */
+  function renderRandom() {
+    var type = modeType;
+    $('#rand-title').textContent = t('type.' + type) + '・' + t('mode.random');
+    var g = $('#rand-list'); g.innerHTML = '';
+    [0, 1, 2, 3, 4].forEach(function (tier) {
+      var rec = S.randomRec(type, tier);
+      g.appendChild(modeOpt(UI.icon('dice'), t('tier.' + tier), rec ? t('rand.best', { t: fmt(rec.best), n: rec.n }) : t('rand.none'), function () { Game.startRandom(type, tier); }, !!rec));
+    });
+  }
+  screenHooks['s-random'] = { enter: renderRandom };
 
   /* ------------------------------------------------------------ 說明 */
   function renderHelp() {
@@ -159,7 +176,7 @@
       g.appendChild(c);
     });
     var c2 = h('div', { class: 'stat-card' });
-    c2.innerHTML = '<h3>' + t('daily.title') + '</h3><dl><dt>' + t('stats.daily') + '</dt><dd>' + S.dailyCount() + '</dd><dt>' + t('stats.streak') + '</dt><dd>' + S.stats.bestStreak + '</dd><dt>' + t('stats.time') + '</dt><dd>' + Math.round(S.stats.playMs / 60000) + ' min</dd></dl>';
+    c2.innerHTML = '<h3>' + t('daily.title') + '</h3><dl><dt>' + t('stats.daily') + '</dt><dd>' + S.dailyCount() + '</dd><dt>' + t('stats.random') + '</dt><dd>' + S.randomCount() + '</dd><dt>' + t('stats.streak') + '</dt><dd>' + S.stats.bestStreak + '</dd><dt>' + t('stats.time') + '</dt><dd>' + Math.round(S.stats.playMs / 60000) + ' min</dd></dl>';
     g.appendChild(c2);
   }
   screenHooks['s-stats'] = { enter: renderStats };
@@ -265,6 +282,7 @@
   function titleFor(cfg) {
     if (cfg.mode === 'solo') return t('hud.level', { type: t('type.' + cfg.type), n: cfg.idx + 1 });
     if (cfg.mode === 'daily') return t('hud.daily', { type: t('type.' + cfg.type) });
+    if (cfg.mode === 'random') return t('hud.random', { type: t('type.' + cfg.type) });
     return t('hud.online', { type: t('type.' + cfg.type), tier: t('tier.' + cfg.puzzle.tier) });
   }
   function subFor(cfg) {
@@ -336,6 +354,7 @@
     if (w.GameAnalytics) w.GameAnalytics.end({ result: won ? 'win' : 'lose' });
     var cfg = G.cfg, type = G.type, starsN = won ? starsFor(type, info) : 0, best = null, newBest = false;
     if (won && cfg.mode === 'solo') { var r = S.saveLevel(type, cfg.idx, starsN, ms); newBest = r.newBest; best = S.level(type, cfg.idx).time; }
+    if (won && cfg.mode === 'random') newBest = S.saveRandom(type, cfg.tier, ms);
     if (won && cfg.mode === 'daily') { newBest = S.saveDaily(cfg.date, type, ms) && S.daily(cfg.date)[type] === ms; }
     var mkStats = function () {
       var stats = [{ label: t('res.time'), value: fmt(ms), isNew: newBest }];
@@ -345,14 +364,14 @@
       else stats.push({ label: t('res.hints'), value: info.hints || 0 });
       return stats;
     };
-    var hasNext = cfg.mode === 'solo' && cfg.idx + 1 < LV.COUNT[type];
+    var hasNext = (cfg.mode === 'solo' && cfg.idx + 1 < LV.COUNT[type]) || cfg.mode === 'random';
     var build = function () { return {
       title: won ? t(cfg.mode === 'daily' ? 'res.daily' : 'res.win') : t('res.lose'),
       sub: titleFor(cfg) + '・' + t('tier.' + cfg.puzzle.tier),
       stars: won ? starsN : 0,
       stats: mkStats(),
       thumb: won && G ? G.view.root : null,
-      next: won && hasNext ? { label: t('res.next'), fn: function () { Game.startLevel(type, cfg.idx + 1); } } : null,
+      next: won && hasNext ? { label: t(cfg.mode === 'random' ? 'res.nextRand' : 'res.next'), fn: function () { if (cfg.mode === 'random') Game.startRandom(type, cfg.tier); else Game.startLevel(type, cfg.idx + 1); } } : null,
       again: { label: won ? t('res.again') : t('res.retry'), primary: !won || !hasNext, fn: function () { Game.restart(); } },
       room: null,
       home: function () { Game.stop(); show('s-home'); }
@@ -463,6 +482,10 @@
 
   var Game = {
     startLevel: function (type, idx) { begin({ mode: 'solo', type: type, idx: idx, puzzle: LV.get(type, idx) }); },
+    startRandom: function (type, tier) {
+      var seed = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      begin({ mode: 'random', type: type, tier: tier, seed: seed, puzzle: LV.custom(type, tier, seed) });
+    },
     startDaily: function (type, date) { begin({ mode: 'daily', type: type, date: date, puzzle: LV.daily(type, date) }); },
     startOnline: function (cfg) { cfg.mode = 'online'; begin(cfg); },
     restart: function () {

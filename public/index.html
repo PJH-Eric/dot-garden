@@ -49,8 +49,6 @@
         <h2 class="sr-only" data-i18n="home.pick">選一座小花園開始</h2>
         <div class="mode-grid" id="mode-grid"></div>
         <div class="home-row">
-          <button class="btn" id="b-daily" type="button"><span class="ib-ico" data-icon="calendar"></span><span data-i18n="home.daily">每日挑戰</span></button>
-          <button class="btn" id="b-online" type="button"><span class="ib-ico" data-icon="people"></span><span data-i18n="home.online">線上競速</span></button>
           <button class="btn" id="b-help" type="button"><span class="ib-ico" data-icon="book"></span><span data-i18n="home.help">玩法說明</span></button>
           <button class="btn" id="b-stats" type="button"><span class="ib-ico" data-icon="medal"></span><span data-i18n="home.stats">我的紀錄</span></button>
         </div>
@@ -74,18 +72,31 @@
     </div>
   </section>
 
-  <!-- ===================================================== 每日挑戰 -->
-  <section class="screen" id="s-daily" aria-labelledby="daily-title">
+  <!-- ===================================================== 玩法：選模式（闖關／單機隨機／線上競速／每日挑戰） -->
+  <section class="screen" id="s-mode" aria-labelledby="mode-title">
     <div class="page">
       <div class="page-head">
         <button class="icon-btn" type="button" data-back data-i18n-attr="aria-label=common.back"><span class="ib-ico" data-icon="back"></span></button>
-        <h2 id="daily-title" data-i18n="daily.title">每日挑戰</h2>
+        <h2 id="mode-title">花徑相連</h2>
       </div>
-      <div class="scrollbox grow"><div class="daily">
-        <p class="muted" id="daily-date"></p>
-        <p class="muted" data-i18n="daily.note">每天 0 點換新題，四種玩法各一題。</p>
-        <div class="daily-grid" id="daily-grid"></div>
+      <div class="scrollbox grow"><div class="modes">
+        <p class="muted" id="mode-sub"></p>
+        <div class="mode-list" id="mode-list"></div>
         <p class="streak" id="daily-streak"></p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 單機隨機：選難度 -->
+  <section class="screen" id="s-random" aria-labelledby="rand-title">
+    <div class="page">
+      <div class="page-head">
+        <button class="icon-btn" type="button" data-back data-i18n-attr="aria-label=common.back"><span class="ib-ico" data-icon="back"></span></button>
+        <h2 id="rand-title">單機隨機</h2>
+      </div>
+      <div class="scrollbox grow"><div class="modes">
+        <p class="muted" data-i18n="rand.note">挑一個難度，每次都是新題目；不影響闖關進度。</p>
+        <div class="mode-list" id="rand-list"></div>
       </div></div>
     </div>
   </section>
