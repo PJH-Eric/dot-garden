@@ -104,8 +104,8 @@
 
   /* ------------------------------------------------------------ 重新整理後回到原房間（伺服器保留座位 30 秒） */
   var RESUME_KEY = 'dot-garden:resume';
-  function saveResume() { try { if (R.view) w.sessionStorage.setItem(RESUME_KEY, JSON.stringify({ code: R.view.code, at: Date.now() })); } catch (e) { /* 忽略 */ } }
-  function clearResume() { try { w.sessionStorage.removeItem(RESUME_KEY); } catch (e) { /* 忽略 */ } }
+  function saveResume() { try { if (R.view) { if (w.GameBackend) w.GameBackend.rememberRoom(); w.sessionStorage.setItem(RESUME_KEY, JSON.stringify({ code: R.view.code, at: Date.now() })); } } catch (e) { /* 忽略 */ } }
+  function clearResume() { try { if (w.GameBackend) w.GameBackend.forgetRoom(); w.sessionStorage.removeItem(RESUME_KEY); } catch (e) { /* 忽略 */ } }
   w.setInterval(function () { if (R.view) saveResume(); }, 4000);
   w.addEventListener('pagehide', saveResume);
   (function () {
@@ -441,7 +441,7 @@
   /* ------------------------------------------------------------ 邀請 */
   var invRole = UI.seg('#inv-role', { value: 'player', items: function () { return [{ value: 'player', html: '<span><b>' + t('inv.player') + '</b><br><small>' + t('inv.playerSub') + '</small></span>' }, { value: 'spectator', html: '<span><b>' + t('inv.spec') + '</b><br><small>' + t('inv.specSub') + '</small></span>' }]; } });
   var invTtl = UI.seg('#inv-ttl', { value: 30, items: function () { return [10, 30, 120].map(function (m) { return { value: m, label: m >= 60 ? (m / 60) + (I18N.lang === 'en' ? ' h' : ' 小時') : m + (I18N.lang === 'en' ? ' min' : ' 分鐘') }; }); } });
-  function inviteUrl(token) { return w.GameConfig.inviteUrl(R.view.code, token); }
+  function inviteUrl(token) { var u = w.GameConfig.inviteUrl(R.view.code, token); try { return w.GameBackend ? w.GameBackend.pinInvite(u) : u; } catch (e) { return u; } }
   function renderInvites() {
     var box = $('#inv-list'); box.innerHTML = '';
     var list = (R.view && R.view.invites) || [];

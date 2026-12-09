@@ -55,6 +55,9 @@ jobs:
           echo "### 後端 server URL" >> "$GITHUB_STEP_SUMMARY"
           echo "\`$GAME_SERVER_URL\`" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: 驗證並注入 GA4 與 SEO
+        run: node scripts/inject-seo.js
+
       - name: Upload public/ as artifact
         uses: actions/upload-pages-artifact@v3
         with:

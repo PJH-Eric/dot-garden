@@ -6,10 +6,14 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/verify.js && node tests/online.js",
+    "test": "node tests/verify.js && node --test cloudflare/backend-router.test.cjs && node tests/online.js",
     "test:rules": "node tests/verify.js",
     "test:online": "node tests/online.js",
-    "inject": "node scripts/inject-server-url.js"
+    "test:router": "node --test cloudflare/backend-router.test.cjs",
+    "inject": "node scripts/inject-server-url.js",
+    "inject:seo": "node scripts/inject-seo.js",
+    "cf:build": "node cloudflare/build-worker.cjs",
+    "cf:smoke": "node cloudflare/smoke.cjs"
   },
   "engines": {
     "node": ">=22"

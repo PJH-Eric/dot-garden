@@ -42,11 +42,16 @@
     if (socket && socket.connected) return Promise.resolve();
     var my = ++gen;
     setStatus('loading');
-    return loadScript(Config.serverUrl).then(function () {
+    /* 主備後端（Render → Cloudflare）：只在 github.io 生效，其餘環境原樣回傳 Config.serverUrl */
+    var picked = w.GameBackend ? w.GameBackend.select(Config.serverUrl) : Config.serverUrl;
+    return Promise.resolve(picked).then(function (base) {
+      if (my !== gen) throw new Error('cancelled');
+      return loadScript(base).then(function () { return base; });
+    }).then(function (base) {
       if (my !== gen) throw new Error('cancelled');
       if (socket) { socket.connect(); return; }
       setStatus('connecting');
-      socket = w.io(Config.serverUrl, { transports: ['websocket', 'polling'], reconnection: true, reconnectionDelay: 800, reconnectionDelayMax: 6000, timeout: 15000 });
+      socket = w.io(base, { transports: ['websocket', 'polling'], reconnection: true, reconnectionDelay: 800, reconnectionDelayMax: 6000, timeout: 15000 });
       socket.on('connect', function () { hello(); });
       socket.on('disconnect', function () { if (status !== 'idle') setStatus('reconnecting'); });
       socket.on('connect_error', function () { setStatus('error'); });

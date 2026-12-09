@@ -20,5 +20,7 @@ jobs:
       - run: npm ci
       - name: 規則單元測試
         run: npm run test:rules
+      - name: 主備後端路由測試（Render → Cloudflare）
+        run: npm run test:router
       - name: 線上流程實測（開伺服器、同題競速、觀戰、邀請、關房、斷線重連）
         run: npm run test:online
