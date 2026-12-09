@@ -397,7 +397,7 @@ body .lc-root { --lc-accent: var(--sage); --lc-bg: var(--paper-2); --lc-ink: var
 }
 /* 窄版：側欄改成左側抽屜 */
 @media (max-width: 900px), (orientation: portrait) and (max-width: 1100px) {
-  .side { position: absolute; left: 0; top: 0; bottom: 0; width: min(300px, 86vw); box-shadow: 4px 0 20px rgba(0, 0, 0, .12); transform: translateX(-105%); transition: transform .25s; }
+  .side { padding-top: calc(62px + var(--sat)); position: absolute; left: 0; top: 0; bottom: 0; width: min(300px, 86vw); box-shadow: 4px 0 20px rgba(0, 0, 0, .12); transform: translateX(-105%); transition: transform .25s; }
   .side.open { transform: none; }
   .side-close { display: inline-flex; }
   .side:not([hidden]) + .main { padding-left: calc(10px + var(--sal)); }
