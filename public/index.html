@@ -145,16 +145,11 @@
           <div class="card">
             <label class="field-label" for="nick" data-i18n="lobby.nick">你的暱稱</label>
             <div class="row"><input class="field" id="nick" type="text" maxlength="12" autocomplete="nickname" data-i18n-attr="placeholder=lobby.nickPh"><button class="btn small" id="b-nick-rand" type="button" data-i18n="lobby.random">換一個</button></div>
-            <h3 data-i18n="lobby.create">開新房間</h3>
-            <input class="field" id="room-name" type="text" maxlength="20" data-i18n-attr="placeholder=lobby.roomName;aria-label=lobby.roomName">
-            <div class="field-label" id="lb-tier" data-i18n="lobby.tier">難度</div>
-            <div id="new-tier" aria-labelledby="lb-tier"></div>
-            <div class="switch-row"><span id="lb-private" data-i18n="lobby.private">私人房間（只能用邀請連結進來）</span><button type="button" id="new-private" aria-labelledby="lb-private"></button></div>
-            <button class="btn primary wide" id="b-create" type="button" data-i18n="lobby.createBtn">建立房間</button>
+            <label class="field-label" for="join-code" data-i18n="lobby.byCode">用房號加入</label>
+            <div class="row"><input class="field code" id="join-code" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="ABCDE"><button class="btn small" id="b-join" type="button" data-i18n="lobby.join">加入</button></div>
+            <button class="btn primary wide open-create" id="b-open-create" type="button" aria-haspopup="dialog" aria-controls="m-create"><span class="ib-ico" data-icon="plus"></span><span data-i18n="lobby.create">開新房間</span></button>
           </div>
           <div class="card">
-            <label class="field-label" for="join-code" data-i18n="lobby.byCode">用房號加入</label>
-            <div class="row"><input class="field code" id="join-code" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="ABCDE"><button class="btn small primary" id="b-join" type="button" data-i18n="lobby.join">加入</button></div>
             <h3><span data-i18n="lobby.public">公開房間</span> <span class="pill" id="room-count">0</span></h3>
             <div class="scrollbox room-list-box"><div class="room-list" id="room-list" aria-live="polite"></div></div>
           </div>
@@ -256,6 +251,23 @@
       <div class="modal-head"><h3 id="set-title" data-i18n="set.title">遊戲設定</h3><button class="icon-btn small" type="button" data-close-modal data-i18n-attr="aria-label=common.close"><span class="ib-ico" data-icon="close"></span></button></div>
       <div class="scrollbox modal-body"><div class="set-list" id="set-list"></div></div>
       <div class="modal-foot"><button class="btn ghost" id="b-set-reset" type="button" data-i18n="set.reset">恢復預設</button><button class="btn primary" type="button" data-close-modal data-i18n="set.done">完成</button></div>
+    </div>
+  </div>
+
+  <!-- ===================================================== 開新房間 -->
+  <div class="modal" id="m-create" role="dialog" aria-modal="true" aria-labelledby="create-title" hidden>
+    <div class="modal-mask" data-close-modal></div>
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="create-title" data-i18n="lobby.create">開新房間</h3><button class="icon-btn small" type="button" data-close-modal data-i18n-attr="aria-label=common.close"><span class="ib-ico" data-icon="close"></span></button></div>
+      <div class="scrollbox modal-body"><div class="inv">
+        <p class="muted small" id="create-type"></p>
+        <label class="field-label" for="room-name" data-i18n="lobby.roomName">房間名稱（可留空）</label>
+        <input class="field" id="room-name" type="text" maxlength="20" autocomplete="off">
+        <div class="field-label" id="lb-tier" data-i18n="lobby.tier">難度</div>
+        <div id="new-tier" aria-labelledby="lb-tier"></div>
+        <div class="switch-row"><span id="lb-private" data-i18n="lobby.private">私人房間（只能用邀請連結進來）</span><button type="button" id="new-private" aria-labelledby="lb-private"></button></div>
+      </div></div>
+      <div class="modal-foot"><button class="btn ghost" type="button" data-close-modal data-i18n="common.cancel">取消</button><button class="btn primary" id="b-create" type="button" data-i18n="lobby.createBtn">建立房間</button></div>
     </div>
   </div>
 

@@ -30,7 +30,7 @@
     $('#conn-text').textContent = t(map[s.status] || 'conn.idle');
     el.className = 'conn ' + (s.status === 'connected' ? 'ok' : s.status === 'error' || s.status === 'unset' ? 'err' : 'wait');
     $('#b-reconnect').hidden = s.status !== 'error';
-    ['#b-create', '#b-join', '#b-invite-join'].forEach(function (q) { $(q).disabled = s.status !== 'connected'; });
+    ['#b-create', '#b-open-create', '#b-join', '#b-invite-join'].forEach(function (q) { $(q).disabled = s.status !== 'connected'; });
     if (w.LobbyChatUI) w.LobbyChatUI.setConnected(s.status === 'connected');
   });
   O.on('ready', function (r) {
@@ -84,10 +84,20 @@
 
   function errText(code) { return t('err.' + code) !== 'err.' + code ? t('err.' + code) : t('err.invalid'); }
 
+  $('#b-open-create').addEventListener('click', function () {
+    newTier.rebuild();
+    $('#create-type').textContent = t('lobby.type') + '：' + t('type.' + lobbyType);
+    UI.openModal('#m-create', { focus: '#room-name' });
+  });
+  $('#room-name').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#b-create').click(); } });
   $('#b-create').addEventListener('click', function () {
+    if ($('#b-create').disabled) return;
+    $('#b-create').disabled = true;
     S.nick = nick();
     O.send('room:create', { name: S.nick, roomName: $('#room-name').value, private: newPrivate.value, type: lobbyType, tier: newTier.value }).then(function (r) {
+      $('#b-create').disabled = O.status !== 'connected';
       if (!r.ok) return UI.toast(errText(r.code));
+      UI.closeModal('#m-create'); $('#room-name').value = '';
       if (w.GameAnalytics) w.GameAnalytics.track('room_create', { mode: 'online' });
     });
   });
@@ -174,6 +184,7 @@
   function fmt(ms) { return App.fmt(Math.max(0, ms)); }
 
   function enterRoomScreen() {
+    if (!$('#m-create').hidden) UI.closeModal('#m-create');
     App.mode = 'online';
     side.hidden = false;
     $('#b-side-open').hidden = false;
