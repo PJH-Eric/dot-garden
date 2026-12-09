@@ -376,7 +376,6 @@
       th.innerHTML = '';
       if (o.thumb) { var cl = o.thumb.cloneNode(true); cl.removeAttribute('tabindex'); cl.removeAttribute('role'); cl.classList.remove('kbd'); cl.setAttribute('aria-hidden', 'true'); th.appendChild(cl); }
       th.hidden = !o.thumb;
-      $('#res-stats').style.setProperty('--n', Math.max(1, (o.stats || []).length));
       $('#res-stats').setAttribute('data-n', (o.stats || []).length);
       $('#res-rank').innerHTML = o.rankHtml || '';
       var bn = $('#b-r-next'), ba = $('#b-r-again'), br = $('#b-r-room'), bh = $('#b-r-home');
@@ -390,6 +389,7 @@
       $('#res-note').textContent = o.note != null ? o.note : (o.room ? '' : t('res.noRoom'));
       bh.onclick = o.home;
       $('#ov-result').hidden = false;
+      var ts = doc.querySelector('.toast'); if (ts) ts.classList.remove('show');
       var sc = $('#res-scroll'); if (sc._ui) { sc._ui.vp.scrollTop = 0; sc._ui.update(); }
       w.setTimeout(function () { (o.next ? bn : ba).focus(); }, 60);
     },
