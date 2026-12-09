@@ -277,6 +277,7 @@
     App.mode = cfg.mode;
     G = { cfg: cfg, type: cfg.type, puzzle: cfg.puzzle, acc: 0, runAt: 0, hints: 0, hintsMax: cfg.mode === 'online' ? 0 : HINTS[cfg.type], startedAt: Date.now(), onProgress: cfg.onProgress, timeFn: cfg.timeFn, over: false };
     $('#ov-result').hidden = true; $('#ov-pause').hidden = true;
+    backdrop(false);
     $('#play-title').textContent = titleFor(cfg);
     $('#hud-sub').textContent = subFor(cfg);
     $('#hud-moves').hidden = cfg.type !== 'dots'; $('#goals').hidden = cfg.type !== 'dots';
@@ -313,6 +314,7 @@
     if (G) { if (!G.played) S.addPlay(elapsed()); if (G.view) G.view.destroy(); }
     G = null;
     $('#ov-result').hidden = true; $('#ov-pause').hidden = true;
+    backdrop(false);
     void silent;
   }
 
@@ -373,6 +375,10 @@
     }
   }
 
+  /* 疊層開著時，後面的 HUD／盤面／工具列不能被 Tab 或點到（線上側欄與右上角保持可用） */
+  function backdrop(on) { ['#hud', '#goals', '#stage', '#tools'].forEach(function (q) { var el = $(q); if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); }); }
+  App.backdrop = backdrop;
+
   /* ---- 結算 overlay ---- */
   var Result = {
     show: function (o, build) {
@@ -399,11 +405,12 @@
       $('#res-note').textContent = o.note != null ? o.note : (o.room ? '' : t('res.noRoom'));
       bh.onclick = o.home;
       $('#ov-result').hidden = false;
+      backdrop(true);
       var ts = doc.querySelector('.toast'); if (ts) ts.classList.remove('show');
       var sc = $('#res-scroll'); if (sc._ui) { sc._ui.vp.scrollTop = 0; sc._ui.update(); }
       w.setTimeout(function () { (o.next ? bn : ba).focus(); }, 60);
     },
-    hide: function () { $('#ov-result').hidden = true; Result.build = null; }
+    hide: function () { $('#ov-result').hidden = true; Result.build = null; backdrop(!$('#ov-pause').hidden); }
   };
   App.Result = Result;
 
@@ -416,12 +423,14 @@
     G.view.setLocked(true);
     G.wasCounting = counting;
     $('#ov-pause').hidden = false;
+    backdrop(true);
     $('#board-host').style.visibility = 'hidden'; // 暫停時不能偷看盤面
     w.setTimeout(function () { $('#b-resume').focus(); }, 30);
   }
   function resume() {
     if (!G) return;
     $('#ov-pause').hidden = true;
+    backdrop(false);
     $('#board-host').style.visibility = '';
     countdown(startClock);
     w.setTimeout(function () { if (G) G.view.root.focus({ preventScroll: true }); }, 30);
