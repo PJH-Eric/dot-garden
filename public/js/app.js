@@ -371,11 +371,15 @@
       stats: mkStats(),
       thumb: won && G ? G.view.root : null,
       next: won && hasNext ? { label: t(cfg.mode === 'random' ? 'res.nextRand' : 'res.next'), fn: function () { if (cfg.mode === 'random') Game.startRandom(type, cfg.tier); else Game.startLevel(type, cfg.idx + 1); } } : null,
-      again: { label: won ? t('res.again') : t('res.retry'), primary: !won || !hasNext, fn: function () { Game.restart(); } },
+      // 單機隨機勝利時「再來一題」已是新題目，與「再來一局」重複，故隱藏後者
+      again: (won && hasNext && cfg.mode === 'random') ? null : { label: won ? t('res.again') : t('res.retry'), primary: !won || !hasNext, fn: function () { Game.restart(); } },
       room: null,
       home: function () { Game.stop(); show('s-home'); }
     }; };
-    Result.show(build(), build);
+    // 點點成畫完成時先停留看完整原圖，約 3.5 秒後再跳出結算；期間離開遊戲則取消
+    if (won && cfg.type === 'pix') {
+      w.setTimeout(function () { if (current === 's-play' && G && G.over) Result.show(build(), build); }, 3500);
+    } else Result.show(build(), build);
   }
 
   function petals() {
@@ -414,13 +418,12 @@
       $('#res-rank').innerHTML = o.rankHtml || '';
       var bn = $('#b-r-next'), ba = $('#b-r-again'), br = $('#b-r-room'), bh = $('#b-r-home');
       bn.hidden = !o.next; if (o.next) { bn.textContent = o.next.label; bn.onclick = o.next.fn; }
-      ba.textContent = o.again.label; ba.onclick = o.again.fn; ba.disabled = !!o.again.disabled;
-      ba.classList.toggle('primary', !!o.again.primary && !o.next);
+      ba.hidden = !o.again;
+      if (o.again) { ba.textContent = o.again.label; ba.onclick = o.again.fn; ba.disabled = !!o.again.disabled; ba.classList.toggle('primary', !!o.again.primary && !o.next); }
       bn.classList.add('primary');
-      br.disabled = !o.room; br.onclick = o.room || null;
-      br.title = o.room ? '' : t('res.noRoom');
-      br.setAttribute('aria-describedby', o.room ? '' : 'res-note');
-      $('#res-note').textContent = o.note != null ? o.note : (o.room ? '' : t('res.noRoom'));
+      // 非線上房間不顯示「回到房間」，避免灰掉的按鈕佔位
+      br.hidden = !o.room; br.disabled = false; br.onclick = o.room || null;
+      $('#res-note').textContent = o.note != null ? o.note : '';
       bh.onclick = o.home;
       $('#ov-result').hidden = false;
       backdrop(true);
