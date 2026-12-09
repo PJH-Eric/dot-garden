@@ -444,7 +444,8 @@ body .lc-root { --lc-accent: var(--sage); --lc-bg: var(--paper-2); --lc-ink: var
 body.reduce-motion *, body.reduce-motion *::before { animation: none !important; transition: none !important; }
 
 /* 玩法：選模式、單機隨機選難度 */
-.mode-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 12px 0; }
+.mode-list { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 12px auto; max-width: 560px; }
+.modes > .muted, .modes > .streak { max-width: 560px; margin-inline: auto; }
 .mode-opt { appearance: none; text-align: left; border: 1px solid var(--line); background: var(--paper-2); border-radius: var(--r); padding: 14px; display: flex; gap: 12px; align-items: center; cursor: pointer; color: var(--ink); font: inherit; min-height: 68px; box-shadow: var(--shadow); }
 .mode-opt:hover { background: #fff; border-color: var(--line-2); }
 .mode-opt:focus-visible { outline: 3px solid var(--sage); outline-offset: 2px; }
@@ -455,3 +456,16 @@ body.reduce-motion *, body.reduce-motion *::before { animation: none !important;
 .mode-opt.done { background: #fff; border-color: var(--sage); }
 .mode-opt.done small { color: var(--sage-2); font-weight: 600; }
 .streak { font-family: var(--serif); font-size: 1.1rem; color: var(--sage-2); }
+
+/* ---- 模式／難度卡片：精緻化（箭頭、互動回饋、難度條） ---- */
+.mode-opt { position: relative; transition: transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease; }
+.mode-opt::after { content: '›'; margin-left: auto; font-size: 1.6rem; line-height: 1; color: var(--ink-3); transition: transform .15s ease, color .15s ease; }
+.mode-opt:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(60, 50, 30, .10); }
+.mode-opt:hover::after { transform: translateX(3px); color: var(--sage-2); }
+.mode-opt:active { transform: scale(.985); box-shadow: none; }
+.pips { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
+.pips i { display: block; width: 5px; border-radius: 2px; background: var(--line-2); }
+.pips i:nth-child(1) { height: 7px; } .pips i:nth-child(2) { height: 10px; } .pips i:nth-child(3) { height: 13px; }
+.pips i:nth-child(4) { height: 17px; } .pips i:nth-child(5) { height: 21px; }
+.pips i.on { background: var(--sage); }
+@media (prefers-reduced-motion: reduce) { .mode-opt, .mode-opt::after { transition: none; } .mode-opt:hover { transform: none; } }

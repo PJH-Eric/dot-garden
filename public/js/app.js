@@ -46,6 +46,18 @@
     if (hd && opts.focus !== false) { hd.setAttribute('tabindex', '-1'); hd.focus({ preventScroll: true }); }
     if (w.LobbyChatUI) w.LobbyChatUI.refresh();
   }
+  function backTarget() {
+    var m = G && G.cfg && G.cfg.mode;
+    if (m === 'solo') return { to: 's-select', key: 'nav.toSelect' };
+    if (m === 'random') return { to: 's-random', key: 'nav.toRandom' };
+    if (m === 'daily') return { to: 's-mode', key: 'nav.toMode' };
+    return null;
+  }
+  function leaveTo(to) { $('#board-host').style.visibility = ''; Game.stop(); screenStack = ['s-home']; if (to !== 's-home') { screenStack.push('s-mode'); if (to !== 's-mode') screenStack.push(to); } show(to, { replace: true }); }
+  function syncBackBtns() {
+    var bt = backTarget();
+    ['#b-p-back', '#b-r-back'].forEach(function (id) { var b = $(id); b.hidden = !bt; if (bt) b.textContent = t(bt.key); });
+  }
   function goBack() {
     if (current === 's-play') { if (App.mode === 'online') { if (w.OnlineUI) w.OnlineUI.leaveRoom(); return; } Game.stop(); }
     screenStack.pop();
@@ -141,13 +153,19 @@
   screenHooks['s-mode'] = { enter: renderMode };
 
   /* ------------------------------------------------------------ 單機隨機：選難度，每次一題新的 */
+  /* 難度圖示：5 顆小圓點，亮幾顆代表第幾級 */
+  function pips(n) {
+    var html = '<span class="pips" aria-hidden="true">';
+    for (var i = 1; i <= 5; i++) html += '<i' + (i <= n ? ' class="on"' : '') + '></i>';
+    return html + '</span>';
+  }
   function renderRandom() {
     var type = modeType;
     $('#rand-title').textContent = t('type.' + type) + '・' + t('mode.random');
     var g = $('#rand-list'); g.innerHTML = '';
     [0, 1, 2, 3, 4].forEach(function (tier) {
       var rec = S.randomRec(type, tier);
-      g.appendChild(modeOpt(UI.icon('dice'), t('tier.' + tier), rec ? t('rand.best', { t: fmt(rec.best), n: rec.n }) : t('rand.none'), function () { Game.startRandom(type, tier); }, !!rec));
+      g.appendChild(modeOpt(pips(tier + 1), t('tier.' + tier), rec ? t('rand.best', { t: fmt(rec.best), n: rec.n }) : t('rand.none'), function () { Game.startRandom(type, tier); }, !!rec));
     });
   }
   screenHooks['s-random'] = { enter: renderRandom };
@@ -284,8 +302,10 @@
     if (cfg.mode === 'random') return t('hud.random', { type: t('type.' + cfg.type) });
     return t('hud.online', { type: t('type.' + cfg.type), tier: t('tier.' + cfg.puzzle.tier) });
   }
+  function hudTitle(cfg) { return (cfg.mode === 'random' || cfg.mode === 'daily') ? t('type.' + cfg.type) : titleFor(cfg); }
   function subFor(cfg) {
-    if (cfg.mode === 'daily') return t('daily.date', { d: cfg.date });
+    if (cfg.mode === 'random') return t('mode.random') + '・' + t('tier.' + (cfg.puzzle.tier || 0));
+    if (cfg.mode === 'daily') return t('mode.daily') + '・' + cfg.date;
     if (cfg.subFn) return cfg.subFn();
     return t('tier.' + (cfg.puzzle.tier || 0));
   }
@@ -295,7 +315,7 @@
     G = { cfg: cfg, type: cfg.type, puzzle: cfg.puzzle, acc: 0, runAt: 0, hints: 0, hintsMax: cfg.mode === 'online' ? 0 : HINTS[cfg.type], startedAt: Date.now(), onProgress: cfg.onProgress, timeFn: cfg.timeFn, over: false };
     $('#ov-result').hidden = true; $('#ov-pause').hidden = true;
     backdrop(false);
-    $('#play-title').textContent = titleFor(cfg);
+    $('#play-title').textContent = hudTitle(cfg);
     $('#hud-sub').textContent = subFor(cfg);
     $('#hud-moves').hidden = cfg.type !== 'dots'; $('#goals').hidden = cfg.type !== 'dots';
     $('#zoom-ctl').hidden = !(cfg.type === 'pix' || (cfg.type === 'flow' && cfg.puzzle.w >= 8));
@@ -424,6 +444,7 @@
       // 非線上房間不顯示「回到房間」，避免灰掉的按鈕佔位
       br.hidden = !o.room; br.disabled = false; br.onclick = o.room || null;
       $('#res-note').textContent = o.note != null ? o.note : '';
+      syncBackBtns();
       bh.onclick = o.home;
       $('#ov-result').hidden = false;
       backdrop(true);
@@ -443,7 +464,7 @@
     stopClock();
     G.view.setLocked(true);
     G.wasCounting = counting;
-    $('#ov-pause').hidden = false;
+    $('#ov-pause').hidden = false; syncBackBtns();
     backdrop(true);
     $('#board-host').style.visibility = 'hidden'; // 暫停時不能偷看盤面
     w.setTimeout(function () { $('#b-resume').focus(); }, 30);
@@ -462,6 +483,8 @@
   });
   $('#b-resume').addEventListener('click', resume);
   $('#b-p-restart').addEventListener('click', function () { $('#board-host').style.visibility = ''; Game.restart(); });
+  $('#b-p-back').addEventListener('click', function () { var bt = backTarget(); if (bt) leaveTo(bt.to); });
+  $('#b-r-back').addEventListener('click', function () { var bt = backTarget(); if (bt) leaveTo(bt.to); });
   $('#b-p-home').addEventListener('click', function () { $('#board-host').style.visibility = ''; Game.stop(); show('s-home'); });
   doc.addEventListener('visibilitychange', function () { if (doc.hidden && G && App.mode !== 'online' && $('#ov-pause').hidden && !G.over) pause(); });
 
@@ -577,7 +600,7 @@
   w.addEventListener('langchange', function () {
     syncLang();
     if (screenHooks[current] && screenHooks[current].enter) screenHooks[current].enter({ lang: true });
-    if (G) { $('#play-title').textContent = titleFor(G.cfg); $('#hud-sub').textContent = subFor(G.cfg); if (G.lastStatus) onChange(G.type, G.lastStatus); }
+    if (G) { $('#play-title').textContent = hudTitle(G.cfg); $('#hud-sub').textContent = subFor(G.cfg); if (G.lastStatus) onChange(G.type, G.lastStatus); }
     if (!$('#ov-result').hidden && Result.build) Result.show(Result.build(), Result.build);
     if (!$('#m-settings').hidden) buildSettings();
     typeSeg.rebuild(); tierSeg.rebuild();
