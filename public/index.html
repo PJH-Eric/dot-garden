@@ -78,8 +78,9 @@
         <button class="icon-btn" type="button" data-back data-i18n-attr="aria-label=common.back"><span class="ib-ico" data-icon="back"></span></button>
         <h2 id="mode-title">花徑相連</h2>
       </div>
-      <div class="scrollbox grow"><div class="modes">
-        <p class="muted" id="mode-sub"></p>
+      <div class="scrollbox grow"><div class="modes split">
+        <div class="mode-hero" id="mode-hero"></div>
+        <p class="muted" id="mode-sub" hidden></p>
         <div class="mode-list" id="mode-list"></div>
         <p class="streak" id="daily-streak"></p>
       </div></div>
@@ -93,9 +94,9 @@
         <button class="icon-btn" type="button" data-back data-i18n-attr="aria-label=common.back"><span class="ib-ico" data-icon="back"></span></button>
         <h2 id="rand-title">單機隨機</h2>
       </div>
-      <div class="scrollbox grow"><div class="modes">
-        <p class="muted" data-i18n="rand.note">挑一個難度，每次都是新題目；不影響闖關進度。</p>
-        <div class="mode-list" id="rand-list"></div>
+      <div class="scrollbox grow"><div class="modes split">
+        <div class="mode-hero" id="rand-hero"></div>
+        <div class="mode-list" id="rand-list"><p class="muted list-note" data-i18n="rand.note">挑一個難度，每次都是新題目；不影響闖關進度。</p></div>
       </div></div>
     </div>
   </section>
@@ -142,16 +143,23 @@
           <div class="row"><button class="btn primary" id="b-invite-join" type="button" data-i18n="lobby.inviteJoin">以此暱稱加入</button><button class="btn ghost" id="b-invite-cancel" type="button" data-i18n="lobby.inviteCancel">不用了</button></div>
         </div>
         <div class="lobby-grid">
-          <div class="card">
-            <label class="field-label" for="nick" data-i18n="lobby.nick">你的暱稱</label>
-            <div class="row"><input class="field" id="nick" type="text" maxlength="12" autocomplete="nickname" data-i18n-attr="placeholder=lobby.nickPh"><button class="btn small" id="b-nick-rand" type="button" data-i18n="lobby.random">換一個</button></div>
-            <label class="field-label" for="join-code" data-i18n="lobby.byCode">用房號加入</label>
-            <div class="row"><input class="field code" id="join-code" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="ABCDE"><button class="btn small" id="b-join" type="button" data-i18n="lobby.join">加入</button></div>
-            <button class="btn primary wide open-create" id="b-open-create" type="button" aria-haspopup="dialog" aria-controls="m-create"><span class="ib-ico" data-icon="plus"></span><span data-i18n="lobby.create">開新房間</span></button>
-          </div>
-          <div class="card">
+          <div class="card lobby-rooms">
             <h3><span data-i18n="lobby.public">公開房間</span> <span class="pill" id="room-count">0</span></h3>
             <div class="scrollbox room-list-box"><div class="room-list" id="room-list" aria-live="polite"></div></div>
+          </div>
+          <div class="lobby-side">
+            <div class="card lobby-me">
+              <label class="field-label" for="nick" data-i18n="lobby.nick">你的暱稱</label>
+              <div class="row"><input class="field" id="nick" type="text" maxlength="12" autocomplete="nickname" data-i18n-attr="placeholder=lobby.nickPh"><button class="btn small" id="b-nick-rand" type="button" data-i18n="lobby.random">換一個</button></div>
+            </div>
+            <button class="act-create" id="b-open-create" type="button" aria-haspopup="dialog" aria-controls="m-create">
+              <span class="ac-ico ib-ico" data-icon="plus"></span>
+              <span class="ac-txt"><b data-i18n="lobby.create">開新房間</b><small data-i18n="lobby.createSub">選好難度，邀朋友同一題比快</small></span>
+            </button>
+            <div class="card lobby-join">
+              <label class="field-label" for="join-code" data-i18n="lobby.byCode">用房號加入</label>
+              <div class="row"><input class="field code" id="join-code" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="ABCDE"><button class="btn small primary" id="b-join" type="button" data-i18n="lobby.join">加入</button></div>
+            </div>
           </div>
         </div>
       </div></div>

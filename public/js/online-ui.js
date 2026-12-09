@@ -19,7 +19,7 @@
   /* ------------------------------------------------------------ 開房選項 */
   /* 大廳只服務從首頁選定的那一個玩法：只列同玩法的房間、開房不能改玩法 */
   var lobbyType = 'flow';
-  function setLobbyType(type) { if (LV.TYPES.indexOf(type) >= 0) lobbyType = type; paintLobbyTitle(); }
+  function setLobbyType(type) { if (LV.TYPES.indexOf(type) >= 0) lobbyType = type; paintLobbyTitle(); if (App.theme) App.theme(lobbyType); }
   function paintLobbyTitle() { $('#lobby-title').textContent = t('type.' + lobbyType) + '・' + t('lobby.title'); }
   var newTier = UI.seg('#new-tier', { value: 1, items: function () { return [0, 1, 2, 3, 4].map(function (i) { return { value: i, label: t('tier.' + i) }; }); } });
   var newPrivate = UI.toggle('#new-private', { value: false });
@@ -47,7 +47,7 @@
   App.hooks['s-lobby'] = {
     enter: function (opts) {
       if (opts && opts.lang) { paintLobbyTitle(); renderRooms(allRooms); return; }
-      newTier.rebuild(); paintLobbyTitle();
+      newTier.rebuild(); paintLobbyTitle(); App.theme(lobbyType);
       $('#nick').value = S.nick || randomNick();
       if (O.status === 'connected') O.fire('lobby:subscribe');
       else O.connect().catch(function () { /* 狀態列會顯示 */ });
@@ -58,19 +58,26 @@
     }
   };
   var lastRooms = [], allRooms = [];
+  function tierPips(n) { var x = '<span class="pips" aria-hidden="true">'; for (var i = 1; i <= 5; i++) x += '<i' + (i <= n ? ' class="on"' : '') + '></i>'; return x + '</span>'; }
   function renderRooms(list) {
     lastRooms = (list || []).filter(function (r) { return r.type === lobbyType; });
     allRooms = list || [];
     var box = $('#room-list'); box.innerHTML = '';
     $('#room-count').textContent = lastRooms.length;
-    if (!lastRooms.length) { box.appendChild(h('p', { class: 'empty', text: t('lobby.empty') })); return; }
+    if (!lastRooms.length) { box.appendChild(h('div', { class: 'empty', html: '<svg viewBox="0 0 120 50" aria-hidden="true"><path d="M14 34C30 10 46 10 56 26S86 44 104 16" fill="none" stroke="var(--tc, #6F9C7C)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7"/><circle cx="14" cy="34" r="6" fill="var(--tc, #6F9C7C)"/><circle cx="104" cy="16" r="6" fill="var(--tc, #6F9C7C)" opacity=".45"/></svg><p>' + t('lobby.empty') + '</p>' })); return; }
     lastRooms.forEach(function (r) {
-      var it = h('div', { class: 'room-item' });
+      var it = h('div', { class: 'room-item' + (r.phase === 'race' ? ' racing' : '') });
+      var badge = h('span', { class: 'ri-tier', html: tierPips(r.tier + 1) });
+      it.appendChild(badge);
       var main = h('div', { class: 'ri-main' });
-      main.appendChild(h('b', { text: r.name || r.code }));
-      main.appendChild(h('small', { text: t('tier.' + r.tier) + '・' + t('lobby.players', { n: r.players, m: r.max }) + '・' + t(r.phase === 'race' ? 'lobby.playing' : 'lobby.waiting') }));
+      main.appendChild(h('b', { text: r.name || t('room.code') + ' ' + r.code }));
+      var meta = h('div', { class: 'ri-meta' });
+      meta.appendChild(h('span', { class: 'chip', text: t('tier.' + r.tier) }));
+      meta.appendChild(h('span', { class: 'chip', html: UI.icon('people') + t('lobby.players', { n: r.players, m: r.max }) }));
+      meta.appendChild(h('span', { class: 'chip ' + (r.phase === 'race' ? 'warm' : 'ok'), text: t(r.phase === 'race' ? 'lobby.playing' : 'lobby.waiting') }));
+      main.appendChild(meta);
       it.appendChild(main);
-      var row = h('div', { class: 'row' });
+      var row = h('div', { class: 'row ri-btns' });
       var full = r.players >= r.max || r.phase === 'race';
       var bj = h('button', { type: 'button', class: 'btn small primary', text: t('lobby.join'), disabled: full || null });
       bj.addEventListener('click', function () { joinRoom(r.code, 'player'); });

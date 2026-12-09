@@ -73,7 +73,9 @@
   });
   doc.addEventListener('click', function (e) { if (e.target.closest('[data-back]')) { try { w.history.back(); } catch (er) { goBack(); } } });
 
-  var App = { mode: 'solo', show: show, goBack: goBack, get current() { return current; }, hooks: screenHooks, PREVIEW: PREVIEW, TYPE_COLOR: TYPE_COLOR };
+  /* 進入某個玩法後，整個畫面套上該玩法的主題色（CSS 讀 body[data-type]） */
+  function theme(type) { if (type) doc.body.setAttribute('data-type', type); else doc.body.removeAttribute('data-type'); }
+  var App = { theme: theme, mode: 'solo', show: show, goBack: goBack, get current() { return current; }, hooks: screenHooks, PREVIEW: PREVIEW, TYPE_COLOR: TYPE_COLOR };
   w.App = App;
 
   /* ------------------------------------------------------------ 首頁 */
@@ -86,7 +88,7 @@
       g.appendChild(card);
     });
   }
-  screenHooks['s-home'] = { enter: renderHome };
+  screenHooks['s-home'] = { enter: function () { theme(null); renderHome(); } };
   $('#b-help').addEventListener('click', function () { show('s-help'); });
   $('#b-stats').addEventListener('click', function () { show('s-stats'); });
 
@@ -105,6 +107,7 @@
   }
   function stars(n, max) { var s = ''; for (var i = 0; i < (max || 3); i++) s += '<span class="' + (i < n ? 'on' : '') + '">' + UI.icon('star') + '</span>'; return s; }
   function renderSelect() {
+    theme(sel.type);
     $('#sel-title').textContent = t('type.' + sel.type) + '・' + t('mode.levels');
     var g = $('#level-grid'); g.innerHTML = '';
     var per = LV.perTier(sel.type), from = sel.tier * per, firstOpen = S.firstOpen(sel.type, LV.COUNT[sel.type]);
@@ -133,9 +136,17 @@
     b.addEventListener('click', onClick);
     return b;
   }
+  function hero(sel, type, note, pct) {
+    var el = $(sel);
+    el.innerHTML = '<div class="hero-art">' + PREVIEW[type] + '</div><div class="hero-txt"><b>' + t('type.' + type) + '</b><span>' + t('type.' + type + '.sub') + '</span>' +
+      (pct != null ? '<div class="hero-bar" role="img" aria-label="' + note + '"><i style="width:' + Math.round(pct * 1000) / 10 + '%"></i></div><small>' + note + '</small>' : '') + '</div>';
+  }
+  App.hero = hero;
   function renderMode() {
     var type = modeType, d = today(), rec = S.daily(d), done = rec[type] != null;
+    theme(type);
     $('#mode-title').textContent = t('type.' + type);
+    hero('#mode-hero', type, t('mode.levels.sub', { a: S.cleared(type), b: LV.COUNT[type] }), S.cleared(type) / LV.COUNT[type]);
     $('#mode-sub').textContent = t('type.' + type + '.sub');
     var g = $('#mode-list'); g.innerHTML = '';
     g.appendChild(modeOpt(UI.icon('star'), t('mode.levels'), t('mode.levels.sub', { a: S.cleared(type), b: LV.COUNT[type] }), function () { openSelect(type); }));
@@ -156,8 +167,11 @@
   }
   function renderRandom() {
     var type = modeType;
+    theme(type);
     $('#rand-title').textContent = t('type.' + type) + '・' + t('mode.random');
+    hero('#rand-hero', type, null, null);
     var g = $('#rand-list'); g.innerHTML = '';
+    g.appendChild(h('p', { class: 'muted list-note', text: t('rand.note') }));
     [0, 1, 2, 3, 4].forEach(function (tier) {
       var rec = S.randomRec(type, tier);
       g.appendChild(modeOpt(pips(tier + 1), t('tier.' + tier), rec ? t('rand.best', { t: fmt(rec.best), n: rec.n }) : t('rand.none'), function () { Game.startRandom(type, tier); }, !!rec));
@@ -183,12 +197,13 @@
   function renderStats() {
     var g = $('#stats-grid'); g.innerHTML = '';
     TYPES.forEach(function (type) {
-      var c = h('div', { class: 'stat-card' });
-      c.innerHTML = '<h3>' + t('type.' + type) + '</h3><dl><dt>' + t('stats.cleared') + '</dt><dd>' + S.cleared(type) + ' / ' + LV.COUNT[type] + '</dd><dt>' + t('stats.stars') + '</dt><dd>' + S.stars(type) + ' / ' + LV.COUNT[type] * 3 + '</dd></dl>';
+      var c = h('div', { class: 'stat-card', 'data-type': type });
+      var pc = S.cleared(type) / LV.COUNT[type];
+      c.innerHTML = '<div class="sc-head"><span class="sc-art">' + PREVIEW[type] + '</span><h3>' + t('type.' + type) + '</h3></div><div class="hero-bar"><i style="width:' + Math.round(pc * 1000) / 10 + '%"></i></div><dl><dt>' + t('stats.cleared') + '</dt><dd>' + S.cleared(type) + ' / ' + LV.COUNT[type] + '</dd><dt>' + t('stats.stars') + '</dt><dd>' + S.stars(type) + ' / ' + LV.COUNT[type] * 3 + '</dd></dl>';
       g.appendChild(c);
     });
     var c2 = h('div', { class: 'stat-card' });
-    c2.innerHTML = '<h3>' + t('daily.title') + '</h3><dl><dt>' + t('stats.daily') + '</dt><dd>' + S.dailyCount() + '</dd><dt>' + t('stats.random') + '</dt><dd>' + S.randomCount() + '</dd><dt>' + t('stats.streak') + '</dt><dd>' + S.stats.bestStreak + '</dd><dt>' + t('stats.time') + '</dt><dd>' + Math.round(S.stats.playMs / 60000) + ' min</dd></dl>';
+    c2.innerHTML = '<div class="sc-head"><span class="sc-art ico-wrap">' + UI.icon('calendar') + '</span><h3>' + t('daily.title') + '</h3></div><dl><dt>' + t('stats.daily') + '</dt><dd>' + S.dailyCount() + '</dd><dt>' + t('stats.random') + '</dt><dd>' + S.randomCount() + '</dd><dt>' + t('stats.streak') + '</dt><dd>' + S.stats.bestStreak + '</dd><dt>' + t('stats.time') + '</dt><dd>' + Math.round(S.stats.playMs / 60000) + ' min</dd></dl>';
     g.appendChild(c2);
   }
   screenHooks['s-stats'] = { enter: renderStats };
@@ -307,6 +322,7 @@
   function begin(cfg) {
     stop(true);
     App.mode = cfg.mode;
+    theme(cfg.type);
     G = { cfg: cfg, type: cfg.type, puzzle: cfg.puzzle, acc: 0, runAt: 0, hints: 0, hintsMax: cfg.mode === 'online' ? 0 : HINTS[cfg.type], startedAt: Date.now(), onProgress: cfg.onProgress, timeFn: cfg.timeFn, over: false };
     $('#ov-result').hidden = true; $('#ov-pause').hidden = true;
     backdrop(false);
@@ -441,6 +457,7 @@
       $('#res-note').textContent = o.note != null ? o.note : '';
       syncBackBtns();
       bh.onclick = o.home;
+      var rb = $('#res-btns'); rb.setAttribute('data-n', rb.querySelectorAll('.btn:not([hidden]):not(.primary)').length);
       $('#ov-result').hidden = false;
       backdrop(true);
       var ts = doc.querySelector('.toast'); if (ts) ts.classList.remove('show');
