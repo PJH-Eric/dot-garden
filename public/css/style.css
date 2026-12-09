@@ -684,3 +684,24 @@ body[data-type] .page-head h2::before { display: inline-block; vertical-align: m
 @media (max-width: 560px) { .page-head .conn #conn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 .help section:nth-child(1) svg { background: #F7E1DE; } .help section:nth-child(2) svg { background: #DDEBF6; }
 .help section:nth-child(3) svg { background: #DCEBDD; } .help section:nth-child(4) svg { background: #F8ECD2; }
+
+/* ---- 第 1 輪：白字實心按鈕的對比度（WCAG AA ≥ 4.5）----
+ * --tc 留給色條、圓點、進度條等裝飾；有白字的實心元件改用加深一階的 --tc-btn */
+:root { --sage-btn: #577F62; --sage-btn-2: #4C6F56; --tc-btn: var(--sage-btn); --tc-btn-2: var(--sage-btn-2); }
+body[data-type="flow"] { --tc-btn: #CF4747; --tc-btn-2: #C23333; }
+body[data-type="dots"] { --tc-btn: #357BB6; --tc-btn-2: #2E6CA0; }
+body[data-type="line"] { --tc-btn: #4D8258; --tc-btn-2: #44724D; }
+body[data-type="pix"]  { --tc-btn: #D9A23A; --tc-btn-2: #C99230; }
+.btn.primary, .icon-btn.primary { background: var(--sage-btn); border-color: var(--sage-btn); }
+.btn.primary:hover { background: var(--sage-btn-2); border-color: var(--sage-btn-2); }
+body[data-type] .btn.primary, body[data-type] .icon-btn.primary { background: var(--tc-btn); border-color: var(--tc-btn); }
+body[data-type] .btn.primary:hover { background: var(--tc-btn-2); border-color: var(--tc-btn-2); }
+body[data-type] .ui-seg-item[aria-checked="true"] { background: var(--tc-btn); border-color: var(--tc-btn); }
+.act-create { background: var(--tc-btn); box-shadow: 0 8px 20px color-mix(in srgb, var(--tc-btn) 32%, transparent); }
+.act-create:hover:not(:disabled) { background: var(--tc-btn-2); }
+.countdown.go span { background: var(--tc-btn); border-color: var(--tc-btn); color: var(--tc-ink); }
+/* 側欄分頁跟著主題 */
+body[data-type] .side-tab.on { background: var(--tc-btn); border-color: var(--tc-btn); color: var(--tc-ink); }
+/* 淡底上的主題色文字也要讀得清楚 */
+.hero-txt small, .mode-opt.done small, .lv.done b, .lv.cur b, .streak { color: var(--tc-btn-2); }
+body .lc-root { --lc-accent: var(--sage-btn); }
