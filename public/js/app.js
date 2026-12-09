@@ -68,9 +68,8 @@
   function renderHome() {
     var g = $('#mode-grid'); g.innerHTML = '';
     TYPES.forEach(function (type) {
-      var total = LV.COUNT[type], done = S.cleared(type);
       var card = h('button', { type: 'button', class: 'mode-card', 'data-type': type });
-      card.innerHTML = PREVIEW[type] + '<b>' + t('type.' + type) + '</b><span>' + t('type.' + type + '.sub') + '</span><div class="prog"><i style="width:' + (done / total * 100) + '%"></i></div><small>' + t('home.progress', { a: done, b: total }) + '</small>';
+      card.innerHTML = PREVIEW[type] + '<b>' + t('type.' + type) + '</b><span>' + t('type.' + type + '.sub') + '</span>';
       card.addEventListener('click', function () { openMode(type); });
       g.appendChild(card);
     });

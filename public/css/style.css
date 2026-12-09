@@ -122,9 +122,6 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .mode-card svg { width: 100%; aspect-ratio: 4 / 3; height: auto; display: block; border-radius: var(--r-s); background: var(--paper); }
 .mode-card b { font-family: var(--serif); font-size: 1.15rem; letter-spacing: .06em; }
 .mode-card span { color: var(--ink-2); font-size: .88rem; line-height: 1.4; }
-.mode-card .prog { height: 4px; border-radius: 2px; background: var(--paper-3); overflow: hidden; }
-.mode-card .prog i { display: block; height: 100%; background: var(--sage); }
-.mode-card small { color: var(--ink-3); font-size: .8rem; }
 .home-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .sponsor { display: inline-flex; align-items: center; gap: 6px; color: var(--rose); text-decoration: none; font-size: .92rem; padding: 6px 12px; border-radius: 18px; }
 .sponsor:hover { background: #F6E1DF; }
