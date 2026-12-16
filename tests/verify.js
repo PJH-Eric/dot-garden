@@ -156,4 +156,12 @@ ok('單機隨機：四種玩法 × 五段難度 × 多組種子都有解、同�
   }
 });
 
+ok('HUD 標題：單機關號獨立成不可縮的區塊，窄螢幕只縮短遊戲名稱', () => {
+  const fs = require('fs'), path = require('path');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'style.css'), 'utf8');
+  assert.ok(app.includes('function paintHudTitle') && app.includes("'ht-n'") && !app.includes("$('#play-title').textContent = hudTitle("));
+  assert.ok(/\.ht-n \{ flex: none;/.test(css) && /\.ht-type \{ min-width: 0;/.test(css));
+});
+
 console.log('規則測試全部通過（' + n + ' 組）');

@@ -291,6 +291,7 @@
     App.Result.hide();
     R.round = 0;
     var v = R.view;
+    $('#play-title').classList.remove('split');
     $('#play-title').textContent = v.name || t('room.code') + ' ' + v.code;
     $('#hud-sub').textContent = t('type.' + v.type) + '・' + t('tier.' + v.tier);
     $('#hud-time').textContent = '0:00';

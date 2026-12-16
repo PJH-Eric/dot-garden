@@ -320,6 +320,16 @@
     if (cfg.mode === 'random') return t('hud.random', { type: t('type.' + cfg.type) });
     return t('hud.online', { type: t('type.' + cfg.type), tier: t('tier.' + cfg.puzzle.tier) });
   }
+  /* 單機關卡標題：「關號」不可被截掉。窄螢幕放不下時只縮短前面的遊戲名稱（加省略號），關號固定完整顯示 */
+  function paintHudTitle(cfg) {
+    var h2 = $('#play-title');
+    h2.textContent = '';
+    if (cfg.mode !== 'solo') { h2.classList.remove('split'); h2.textContent = hudTitle(cfg); return; }
+    var a = document.createElement('span'), b = document.createElement('span');
+    a.className = 'ht-type'; a.textContent = t('type.' + cfg.type);
+    b.className = 'ht-n'; b.textContent = t('hud.level', { type: '', n: cfg.idx + 1 });
+    h2.classList.add('split'); h2.appendChild(a); h2.appendChild(b);
+  }
   function hudTitle(cfg) { return (cfg.mode === 'random' || cfg.mode === 'daily') ? t('type.' + cfg.type) : titleFor(cfg); }
   function subFor(cfg) {
     if (cfg.mode === 'random') return t('tier.' + (cfg.puzzle.tier || 0)) + '・' + t('mode.random');
@@ -334,7 +344,7 @@
     G = { cfg: cfg, type: cfg.type, puzzle: cfg.puzzle, acc: 0, runAt: 0, hints: 0, hintsMax: cfg.mode === 'online' ? 0 : HINTS[cfg.type], startedAt: Date.now(), onProgress: cfg.onProgress, timeFn: cfg.timeFn, over: false };
     $('#ov-result').hidden = true; $('#ov-pause').hidden = true;
     backdrop(false);
-    $('#play-title').textContent = hudTitle(cfg);
+    paintHudTitle(cfg);
     $('#hud-sub').textContent = subFor(cfg);
     $('#status').classList.toggle('sr-only', cfg.type === 'flow');
     $('#hud-moves').hidden = cfg.type !== 'dots'; $('#goals').hidden = cfg.type !== 'dots';
@@ -643,7 +653,7 @@
   w.addEventListener('langchange', function () {
     syncLang();
     if (screenHooks[current] && screenHooks[current].enter) screenHooks[current].enter({ lang: true });
-    if (G) { $('#play-title').textContent = hudTitle(G.cfg); hudSub(); if (G.lastStatus) onChange(G.type, G.lastStatus); }
+    if (G) { paintHudTitle(G.cfg); hudSub(); if (G.lastStatus) onChange(G.type, G.lastStatus); }
     if (!$('#ov-result').hidden && Result.build) Result.show(Result.build(), Result.build);
     if (!$('#m-settings').hidden) buildSettings();
     tierSeg.rebuild();

@@ -762,6 +762,21 @@ body .lc-root { --lc-accent: var(--sage-btn); }
   .main:has(.wait-ov:not([hidden]):not(.peek)) .hud-time { display: none; }
 }
 @media (max-width: 360px) { .hud-title h2 { font-size: .92rem; } .hud { gap: 4px; } }
+/* 窄螢幕單機／每日：標題（遊戲名稱＋關號）獨佔第一行，難度與進度放第二行，時間移到第二行右側；
+   關號永遠完整顯示，放不下時只縮短遊戲名稱。線上房間（有側欄開關）維持原排法。 */
+.hud-title h2.split { display: flex; }
+.hud-title h2.split .ht-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hud-title h2.split .ht-n { flex: none; white-space: pre; }
+@media (max-width: 380px) { .hud { padding-right: 100px; } }
+@media (max-width: 480px) {
+  .hud:not(:has(.side-open:not([hidden]))) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 6px; row-gap: 0; align-items: center; }
+  .hud:not(:has(.side-open:not([hidden]))) #b-pause { grid-row: 1 / 3; grid-column: 1; }
+  .hud:not(:has(.side-open:not([hidden]))) .hud-title { display: contents; }
+  .hud:not(:has(.side-open:not([hidden]))) .hud-title h2 { grid-column: 2 / 4; grid-row: 1; align-self: end; }
+  .hud:not(:has(.side-open:not([hidden]))) .hud-sub { grid-column: 2; grid-row: 2; align-self: start; }
+  .hud:not(:has(.side-open:not([hidden]))) .hud-time { grid-column: 3; grid-row: 2; align-self: start; min-width: 0; line-height: 1.2; }
+  .hud:not(:has(.side-open:not([hidden]))) .hud-moves { grid-column: 4; grid-row: 1 / 3; }
+}
 
 /* 平板直向／大螢幕：彈窗、暫停、結算卡片等比放大，避免在大畫面上縮成一小塊 */
 @media (min-width: 700px) and (min-height: 1000px) {
