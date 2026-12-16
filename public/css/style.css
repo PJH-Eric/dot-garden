@@ -209,6 +209,13 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .btn.tool .cnt { font-size: .8rem; color: var(--ink-3); font-weight: 600; }
 .zoom-ctl { position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 4; }
 .zoom-ctl .icon-btn { background: rgba(251, 248, 242, .92); }
+/* 縮放鈕不能蓋在盤面上：大盤面（例如神話 11×11）靠邊拖線時會點到「＋／－」。
+   直向在盤面下方留一條橫排縮放鈕的位置（直向下方本來就有空），橫向在右側留一欄。 */
+.stage:has(> .zoom-ctl:not([hidden])) .board-host { padding-right: 56px; }
+@media (orientation: portrait) {
+  .zoom-ctl { flex-direction: row; bottom: 4px; }
+  .stage:has(> .zoom-ctl:not([hidden])) .board-host { padding-right: 6px; padding-bottom: 54px; }
+}
 
 /* 盤面元素 */
 .flow .cell { fill: var(--paper-2); stroke: var(--line); stroke-width: .3; }
