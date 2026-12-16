@@ -45,6 +45,18 @@
           if (w.Store.settings.shapes) K.symbol(c, ct[0], ct[1], 3.5, gEnd);
         });
       }
+      /* 拖曳時預亮下一步可走的格子；倒數第二格標成「原路折返」 */
+      if (cur >= 0 && paths[cur].length) {
+        var hs = paths[cur], hd = hs[hs.length - 1], hx = hd % W, hy = Math.floor(hd / W);
+        if (!complete(cur)) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+          var nx = hx + d[0], ny = hy + d[1];
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) return;
+          var nc = ny * W + nx, ec2 = F.endColor(p, nc);
+          if (hs.indexOf(nc) >= 0 || (ec2 >= 0 && ec2 !== cur)) return;
+          K.svg('rect', { x: nx * S + 1.2, y: ny * S + 1.2, width: S - 2.4, height: S - 2.4, rx: 2, class: 'next-cell', stroke: K.COLORS[cur] }, gCur);
+        });
+        if (hs.length >= 2) { var bc = center(hs[hs.length - 2]); K.svg('circle', { cx: bc[0], cy: bc[1], r: 2.2, class: 'back-mark' }, gCur); }
+      }
       if (root.classList.contains('kbd')) {
         var ct = center(cursor);
         K.svg('rect', { x: ct[0] - S / 2 + 0.3, y: ct[1] - S / 2 + 0.3, width: S - 0.6, height: S - 0.6, rx: 2, class: 'cursor' + (penDown ? ' down' : '') }, gCur);

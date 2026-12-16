@@ -83,7 +83,7 @@
     var g = $('#mode-grid'); g.innerHTML = '';
     TYPES.forEach(function (type) {
       var card = h('button', { type: 'button', class: 'mode-card', 'data-type': type });
-      card.innerHTML = PREVIEW[type] + '<b>' + t('type.' + type) + '</b><span>' + t('type.' + type + '.sub') + '</span>';
+      card.innerHTML = PREVIEW[type] + '<b>' + t('type.' + type) + '</b><em class="act">' + t('type.' + type + '.act') + '</em><span>' + t('type.' + type + '.sub') + '</span>';
       card.addEventListener('click', function () { openMode(type); });
       g.appendChild(card);
     });

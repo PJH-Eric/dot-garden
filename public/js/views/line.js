@@ -35,10 +35,12 @@
         if (hintMark.next != null) { var h1 = pos(hintMark.from), h2 = pos(hintMark.next); K.svg('line', { x1: h1[0], y1: h1[1], x2: h2[0], y2: h2[1], class: 'hint-edge' }, gHint); }
         if (hintMark.start != null) { var hs = pos(hintMark.start); K.svg('circle', { cx: hs[0], cy: hs[1], r: 5.4, class: 'hint-ring' }, gHint); }
       }
+      root.classList.toggle('dragging', dragging);
       var deg = L.remainingDegree(p, seq), end = seq.length ? seq[seq.length - 1] : -1;
       p.points.forEach(function (pt, i) {
         var c = pos(i), cls = 'pt' + (deg[i] === 0 ? ' spent' : '') + (i === end ? ' head' : '');
         if (end >= 0 && i !== end && canGo(end, i)) cls += ' reach';
+        if (dragging && seq.length >= 2 && i === seq[seq.length - 2]) cls += ' backstep';
         K.svg('circle', { cx: c[0], cy: c[1], r: i === end ? 3.6 : 2.8, class: cls }, gPt);
       });
       if (root.classList.contains('kbd')) { var cc = pos(cursor); K.svg('circle', { cx: cc[0], cy: cc[1], r: 5.6, class: 'cursor' }, gPt); }
@@ -92,7 +94,7 @@
       }
       lastPos = { x: e.clientX, y: e.clientY };
     });
-    function up(e) { zoom.onUp(e); if (e.pointerId === activeId) { activeId = null; dragging = false; } }
+    function up(e) { zoom.onUp(e); if (e.pointerId === activeId) { activeId = null; dragging = false; render(); } }
     root.addEventListener('pointerup', up);
     root.addEventListener('pointercancel', up);
 

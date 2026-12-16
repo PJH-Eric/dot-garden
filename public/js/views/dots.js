@@ -79,6 +79,18 @@
       if (hintPath) {
         K.svg('polyline', { points: hintPath.map(function (x) { return center(x).join(','); }).join(' '), fill: 'none', class: 'hint-trail' }, gLine);
       }
+      /* 拖曳時預亮下一個可連的同色點（含可圍成方形的點）；倒數第二個點標成「原路折返」 */
+      if (path.length && !loop) {
+        var hd = path[path.length - 1], pc0 = st.cells[path[0]].c;
+        st.cells.forEach(function (cl, c4) {
+          if (!cl || cl.k !== 'dot' || cl.c !== pc0 || c4 === hd || !D.adjacent(hd, c4, W)) return;
+          if (path.indexOf(c4) >= 0 && !(path.length >= 3 && c4 !== path[path.length - 2] && D.validMove(st, path.concat([c4])).loop)) return;
+          if (path.length >= 2 && c4 === path[path.length - 2]) return;
+          var nc4 = center(c4);
+          K.svg('circle', { cx: nc4[0], cy: nc4[1], r: 4.4, class: 'next-cell', stroke: K.COLORS[pc0] }, gCur);
+        });
+        if (path.length >= 2) { var bc = center(path[path.length - 2]); K.svg('circle', { cx: bc[0], cy: bc[1], r: 4.4, class: 'back-mark' }, gCur); }
+      }
       if (root.classList.contains('kbd')) {
         var ct = center(cursor);
         K.svg('circle', { cx: ct[0], cy: ct[1], r: 4.6, class: 'cursor' + (penDown ? ' down' : '') }, gCur);
