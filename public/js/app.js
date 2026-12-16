@@ -218,6 +218,13 @@
   var G = null; // 目前這一局
 
   function setStatusText(s) { $('#status').textContent = s; }
+  /* 花徑相連：連通進度放在關名旁（副標），底部原文字改成只給讀屏使用 */
+  function hudSub() {
+    if (!G) return;
+    var s = subFor(G.cfg), st = G.lastStatus;
+    if (G.type === 'flow' && st) s += '・' + t('stat.flowShort', { c: st.connected, p: st.pairs });
+    $('#hud-sub').textContent = s;
+  }
 
   function hudGoals(st) {
     var box = $('#goals');
@@ -241,6 +248,7 @@
     G.lastStatus = st;
     if (type === 'flow') {
       setStatusText(t('stat.flow', { c: st.connected, p: st.pairs, f: Math.floor(st.filled / st.total * 100) }));
+      hudSub();
       if (st.connected === st.pairs && !st.ok && G.notifiedFill !== st.filled) { G.notifiedFill = st.filled; UI.toast(t('msg.flowFill', { n: st.total - st.filled })); }
     } else if (type === 'line') setStatusText(t('stat.line', { u: st.used, t: st.total }));
     else if (type === 'pix') setStatusText(t('stat.pix', { d: st.done, t: st.total }));
@@ -328,6 +336,7 @@
     backdrop(false);
     $('#play-title').textContent = hudTitle(cfg);
     $('#hud-sub').textContent = subFor(cfg);
+    $('#status').classList.toggle('sr-only', cfg.type === 'flow');
     $('#hud-moves').hidden = cfg.type !== 'dots'; $('#goals').hidden = cfg.type !== 'dots';
     $('#zoom-ctl').hidden = !(cfg.type === 'pix' || (cfg.type === 'flow' && cfg.puzzle.w >= 8));
     $('#b-undo').dataset.off = cfg.type === 'dots' ? '1' : '';
@@ -634,7 +643,7 @@
   w.addEventListener('langchange', function () {
     syncLang();
     if (screenHooks[current] && screenHooks[current].enter) screenHooks[current].enter({ lang: true });
-    if (G) { $('#play-title').textContent = hudTitle(G.cfg); $('#hud-sub').textContent = subFor(G.cfg); if (G.lastStatus) onChange(G.type, G.lastStatus); }
+    if (G) { $('#play-title').textContent = hudTitle(G.cfg); hudSub(); if (G.lastStatus) onChange(G.type, G.lastStatus); }
     if (!$('#ov-result').hidden && Result.build) Result.show(Result.build(), Result.build);
     if (!$('#m-settings').hidden) buildSettings();
     tierSeg.rebuild();

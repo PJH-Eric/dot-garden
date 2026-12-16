@@ -5,7 +5,7 @@
   function read(k, d) { try { var v = w.localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function write(k, v) { try { w.localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) { /* 空間不足或無痕模式 */ } }
 
-  var DEFAULTS = { music: true, musicVol: 50, sfx: true, sfxVol: 80, haptic: true, motion: false, shapes: false, bigNum: false, lobbyChat: true };
+  var DEFAULTS = { music: true, musicVol: 50, sfx: true, sfxVol: 80, haptic: true, motion: false, shapes: true, bigNum: false, lobbyChat: true };
   var settings = Object.assign({}, DEFAULTS, read('settings', {}));
   var progress = read('progress', {});   // { flow: { '0': {stars, time} } }
   var daily = read('daily', {});         // { '2026-12-08': { flow: ms } }

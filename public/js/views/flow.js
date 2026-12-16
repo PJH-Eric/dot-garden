@@ -42,7 +42,9 @@
           var ct = center(e);
           if (done) K.svg('circle', { cx: ct[0], cy: ct[1], r: 4.4, fill: 'none', stroke: K.COLORS[c], 'stroke-width': 0.7, opacity: 0.55, class: 'halo' }, gEnd);
           K.svg('circle', { cx: ct[0], cy: ct[1], r: 3.5, fill: K.COLORS[c], class: 'end' }, gEnd);
-          if (w.Store.settings.shapes) K.symbol(c, ct[0], ct[1], 3.5, gEnd);
+          if (w.Store.settings.shapes && !done) K.symbol(c, ct[0], ct[1], 5.2, gEnd);
+          /* 完成後兩端換成白色勾：灰階下也看得出這一組已連好 */
+          if (done) K.svg('path', { d: 'M' + (ct[0] - 1.7) + ' ' + (ct[1] + 0.1) + 'L' + (ct[0] - 0.4) + ' ' + (ct[1] + 1.4) + 'L' + (ct[0] + 1.8) + ' ' + (ct[1] - 1.4), fill: 'none', stroke: '#fff', 'stroke-width': 0.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'end-check' }, gEnd);
         });
       }
       /* 拖曳時預亮下一步可走的格子；倒數第二格標成「原路折返」 */
