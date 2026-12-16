@@ -796,3 +796,10 @@ body .lc-root { --lc-accent: var(--sage-btn); }
 /* 局內畫面（第二輪）：完成端點的勾、工具鈕最小觸控寬度 */
 .board-svg .end-check { pointer-events: none; }
 .btn.tool { min-width: 44px; }
+
+/* 線上大廳：連線狀態移到公開房間標題旁；窄螢幕頂列只留玩法名稱（「・線上競速」只給讀屏） */
+.rooms-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rooms-head .conn { margin-left: auto; flex: none; white-space: nowrap; }
+@media (max-width: 560px) {
+  #lobby-title .lt-sub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}

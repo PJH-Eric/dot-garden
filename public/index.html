@@ -133,8 +133,6 @@
       <div class="page-head">
         <button class="icon-btn" type="button" data-back data-i18n-attr="aria-label=common.back"><span class="ib-ico" data-icon="back"></span></button>
         <h2 id="lobby-title">線上競速</h2>
-        <span class="conn" id="conn"><span class="conn-dot"></span><span id="conn-text"></span></span>
-        <button class="btn small" id="b-reconnect" type="button" hidden data-i18n="conn.retry">重新連線</button>
       </div>
       <div class="scrollbox grow"><div class="lobby">
         <div class="card invite-gate" id="invite-gate" hidden>
@@ -144,7 +142,10 @@
         </div>
         <div class="lobby-grid">
           <div class="card lobby-rooms">
-            <h3><span data-i18n="lobby.public">公開房間</span> <span class="pill" id="room-count">0</span></h3>
+            <h3 class="rooms-head"><span data-i18n="lobby.public">公開房間</span> <span class="pill" id="room-count">0</span>
+            <span class="conn" id="conn"><span class="conn-dot"></span><span id="conn-text"></span></span>
+            <button class="btn small" id="b-reconnect" type="button" hidden data-i18n="conn.retry">重新連線</button>
+</h3>
             <div class="scrollbox room-list-box"><div class="room-list" id="room-list" aria-live="polite"></div></div>
           </div>
           <div class="lobby-side">

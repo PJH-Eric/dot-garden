@@ -20,7 +20,7 @@
   /* 大廳只服務從首頁選定的那一個玩法：只列同玩法的房間、開房不能改玩法 */
   var lobbyType = 'flow';
   function setLobbyType(type) { if (LV.TYPES.indexOf(type) >= 0) lobbyType = type; paintLobbyTitle(); if (App.theme) App.theme(lobbyType); }
-  function paintLobbyTitle() { $('#lobby-title').textContent = t('type.' + lobbyType) + '・' + t('lobby.title'); }
+  function paintLobbyTitle() { var el = $('#lobby-title'); el.textContent = ''; var a = document.createElement('span'), b = document.createElement('span'); a.textContent = t('type.' + lobbyType); b.className = 'lt-sub'; b.textContent = '・' + t('lobby.title'); el.appendChild(a); el.appendChild(b); }
   var newTier = UI.seg('#new-tier', { value: 1, items: function () { return [0, 1, 2, 3, 4].map(function (i) { return { value: i, label: t('tier.' + i) }; }); } });
   var newPrivate = UI.toggle('#new-private', { value: false });
 
