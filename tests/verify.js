@@ -35,7 +35,7 @@ ok('花徑相連：交叉、缺格、接錯色都判失敗', () => {
   assert(!flow.check(p, [[0, 2]].concat(s.slice(1))).ok, '跳格');
 });
 
-ok('花徑相連：點按保留路線，鍵盤補完最後一格就結算', () => {
+ok('花徑相連：點端點可取消並復原，鍵盤補完最後一格就結算', () => {
   const handlers = {};
   const classes = new Set();
   const root = {
@@ -64,10 +64,17 @@ ok('花徑相連：點按保留路線，鍵盤補完最後一格就結算', () =
   const view = window.Views.flow.mount({ appendChild() {} }, p, { onWin: info => wins.push(info.hints) });
   assert(view.hint());
   const before = JSON.stringify(view.solution());
-  for (const clientX of [5, 15, 25]) {
+  function tap(clientX) {
     const pointer = { button: 0, pointerId: 1, clientX, clientY: 5, preventDefault() {} };
     handlers.pointerdown(pointer);
     handlers.pointerup(pointer);
+  }
+  tap(15);
+  assert.strictEqual(JSON.stringify(view.solution()), before);
+  for (const endpoint of [5, 25]) {
+    tap(endpoint);
+    assert.strictEqual(view.solution()[0].length, 0);
+    assert(view.undo());
     assert.strictEqual(JSON.stringify(view.solution()), before);
   }
   view.key({ key: ' ' });

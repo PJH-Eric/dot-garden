@@ -47,18 +47,6 @@
           if (done) K.svg('path', { d: 'M' + (ct[0] - 1.7) + ' ' + (ct[1] + 0.1) + 'L' + (ct[0] - 0.4) + ' ' + (ct[1] + 1.4) + 'L' + (ct[0] + 1.8) + ' ' + (ct[1] - 1.4), fill: 'none', stroke: '#fff', 'stroke-width': 0.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'end-check' }, gEnd);
         });
       }
-      /* 拖曳時預亮下一步可走的格子；倒數第二格標成「原路折返」 */
-      if (cur >= 0 && paths[cur].length) {
-        var hs = paths[cur], hd = hs[hs.length - 1], hx = hd % W, hy = Math.floor(hd / W);
-        if (!complete(cur)) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
-          var nx = hx + d[0], ny = hy + d[1];
-          if (nx < 0 || ny < 0 || nx >= W || ny >= H) return;
-          var nc = ny * W + nx, ec2 = F.endColor(p, nc);
-          if (hs.indexOf(nc) >= 0 || (ec2 >= 0 && ec2 !== cur)) return;
-          K.svg('rect', { x: nx * S + 1.2, y: ny * S + 1.2, width: S - 2.4, height: S - 2.4, rx: 2, class: 'next-cell', stroke: K.COLORS[cur] }, gCur);
-        });
-        if (hs.length >= 2) { var bc = center(hs[hs.length - 2]); K.svg('circle', { cx: bc[0], cy: bc[1], r: 2.2, class: 'back-mark' }, gCur); }
-      }
       if (root.classList.contains('kbd')) {
         var ct = center(cursor);
         K.svg('rect', { x: ct[0] - S / 2 + 0.3, y: ct[1] - S / 2 + 0.3, width: S - 0.6, height: S - 0.6, rx: 2, class: 'cursor' + (penDown ? ' down' : '') }, gCur);
@@ -183,15 +171,23 @@
       if (e.pointerId !== activeId || locked) return;
       var cell = cellAt(e.clientX, e.clientY);
       if (cell < 0 || cell === dragStart) return;
-      // 點一下只取得焦點，跨到下一格才開始改線。
+      // 跨到下一格才開始改線，端點輕點在放開時處理。
       if (dragStart >= 0) { startAt(dragStart); dragStart = -1; }
       moveTo(cell);
     });
     root.addEventListener('pointerup', function (e) {
       zoom.onUp(e);
       if (e.pointerId !== activeId) return;
+      var cell = dragStart;
       activeId = null; dragStart = -1;
-      finish();
+      if (cell < 0) { finish(); return; }
+      if (cellAt(e.clientX, e.clientY) !== cell) return;
+      var c = F.endColor(p, cell);
+      if (c < 0 || !paths[c].length) return;
+      undo.push(paths.map(function (s) { return s.slice(); }));
+      paths[c] = [];
+      w.Sound.play('back');
+      render();
     });
     root.addEventListener('pointercancel', function (e) {
       zoom.onUp(e);
