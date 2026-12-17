@@ -53,7 +53,7 @@
     if (m === 'daily') return { to: 's-mode', key: 'nav.toMode' };
     return null;
   }
-  function leaveTo(to) { $('#board-host').style.visibility = ''; Game.stop(); screenStack = ['s-home']; if (to !== 's-home') { screenStack.push('s-mode'); if (to !== 's-mode') screenStack.push(to); } show(to, { replace: true }); }
+  function leaveTo(to) { Game.stop(); screenStack = ['s-home']; if (to !== 's-home') { screenStack.push('s-mode'); if (to !== 's-mode') screenStack.push(to); } show(to, { replace: true }); }
   function syncBackBtns() {
     var bt = backTarget();
     ['#b-p-back', '#b-r-back'].forEach(function (id) { var b = $(id); b.hidden = !bt; if (bt) b.textContent = t(bt.key); });
@@ -339,6 +339,7 @@
   }
   function begin(cfg) {
     stop(true);
+    $('#ov-pause').classList.toggle('flow-pause', cfg.type === 'flow');
     App.mode = cfg.mode;
     theme(cfg.type);
     G = { cfg: cfg, type: cfg.type, puzzle: cfg.puzzle, acc: 0, runAt: 0, hints: 0, hintsMax: cfg.mode === 'online' ? 0 : HINTS[cfg.type], startedAt: Date.now(), onProgress: cfg.onProgress, timeFn: cfg.timeFn, over: false };
@@ -380,6 +381,7 @@
     w.clearInterval(tick);
     if (G) { if (!G.played) S.addPlay(elapsed()); if (G.view) G.view.destroy(); }
     G = null;
+    $('#board-host').style.visibility = '';
     $('#ov-result').hidden = true; $('#ov-pause').hidden = true;
     backdrop(false);
     void silent;
@@ -489,15 +491,13 @@
 
   /* ---- 暫停 ---- */
   function pause() {
-    if (!G || G.over || App.mode === 'online' || !$('#ov-result').hidden) return;
-    var counting = !$('#countdown').hidden;
+    if (!G || G.over || App.mode === 'online' || !$('#ov-result').hidden || !$('#ov-pause').hidden) return;
     cancelCountdown();
     stopClock();
     G.view.setLocked(true);
-    G.wasCounting = counting;
     $('#ov-pause').hidden = false; syncBackBtns();
     backdrop(true);
-    $('#board-host').style.visibility = 'hidden'; // 暫停時不能偷看盤面
+    if (G.type !== 'flow') $('#board-host').style.visibility = 'hidden';
     w.setTimeout(function () { $('#b-resume').focus(); }, 30);
   }
   function resume() {
@@ -513,15 +513,16 @@
     pause();
   });
   $('#b-resume').addEventListener('click', resume);
-  $('#b-p-restart').addEventListener('click', function () { $('#board-host').style.visibility = ''; Game.restart(); });
+  $('#b-p-restart').addEventListener('click', function () { Game.restart(); });
   $('#b-p-back').addEventListener('click', function () { var bt = backTarget(); if (bt) leaveTo(bt.to); });
   $('#b-r-back').addEventListener('click', function () { var bt = backTarget(); if (bt) leaveTo(bt.to); });
-  $('#b-p-home').addEventListener('click', function () { $('#board-host').style.visibility = ''; Game.stop(); show('s-home'); });
+  $('#b-p-home').addEventListener('click', function () { Game.stop(); show('s-home'); });
   doc.addEventListener('visibilitychange', function () { if (doc.hidden && G && App.mode !== 'online' && $('#ov-pause').hidden && !G.over) pause(); });
 
   /* ---- 工具按鈕 ---- */
   $('#b-hint').addEventListener('click', function () {
     if (!G || G.over) return;
+    if (G.type === 'flow' && doc.activeElement === this) G.view.root.focus({ preventScroll: true });
     if (G.hints >= G.hintsMax) { UI.toast(t('msg.noHint')); return; }
     var r = G.view.hint();
     if (r === true) { G.hints++; w.Sound.play('hint'); updateHintCount(); }

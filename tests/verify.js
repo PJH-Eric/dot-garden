@@ -1,6 +1,8 @@
 /* tests/verify.js — 規則核心測試：每一關都要可解、可重現 */
 'use strict';
 const assert = require('assert');
+const { readFileSync } = require('node:fs');
+const { runInNewContext } = require('node:vm');
 const L = require('../public/js/rules/levels.js');
 const { flow, line, dots, pix, pixArt, rng } = globalThis.DG;
 let n = 0;
@@ -31,6 +33,49 @@ ok('花徑相連：交叉、缺格、接錯色都判失敗', () => {
   const t = s.map(x => x.slice()); t[0] = t[0].concat([t[1][1]]);
   assert(!flow.check(p, t).ok, '重疊');
   assert(!flow.check(p, [[0, 2]].concat(s.slice(1))).ok, '跳格');
+});
+
+ok('花徑相連：點按保留路線，鍵盤補完最後一格就結算', () => {
+  const handlers = {};
+  const classes = new Set();
+  const root = {
+    classList: { add: x => classes.add(x), remove: x => classes.delete(x), contains: x => classes.has(x) },
+    addEventListener: (event, handler) => { handlers[event] = handler; },
+    focus() {},
+    setPointerCapture() {}
+  };
+  const window = {
+    DG: { flow },
+    Views: {},
+    Store: { settings: {} },
+    Sound: { play() {}, buzz() {} },
+    ViewKit: {
+      svg: tag => tag === 'svg' ? root : {},
+      toLocal: (_, x, y) => ({ x, y }),
+      zoomer: () => ({ onDown: () => false, onMove: () => false, onUp() {} }),
+      COLORS: ['red', 'blue'],
+      LIGHT: ['pink', 'lightblue']
+    }
+  };
+  const source = readFileSync(require.resolve('../public/js/views/flow.js'), 'utf8');
+  runInNewContext(source, { window });
+  const p = { w: 3, h: 2, ends: [[0, 2], [3, 5]], solution: [[0, 1, 2], [3, 4, 5]] };
+  const wins = [];
+  const view = window.Views.flow.mount({ appendChild() {} }, p, { onWin: info => wins.push(info.hints) });
+  assert(view.hint());
+  const before = JSON.stringify(view.solution());
+  for (const clientX of [5, 15, 25]) {
+    const pointer = { button: 0, pointerId: 1, clientX, clientY: 5, preventDefault() {} };
+    handlers.pointerdown(pointer);
+    handlers.pointerup(pointer);
+    assert.strictEqual(JSON.stringify(view.solution()), before);
+  }
+  view.key({ key: ' ' });
+  view.key({ key: 'ArrowRight' });
+  assert.strictEqual(wins.length, 0);
+  view.key({ key: 'ArrowRight' });
+  assert.deepStrictEqual(wins, [1]);
+  assert.strictEqual(view.key({ key: ' ' }), false);
 });
 
 ok('一筆繞園 500 關都有解；重複走線判失敗；提示能接續', () => {

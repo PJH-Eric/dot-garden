@@ -142,7 +142,7 @@
     function finish() {
       if (cur < 0) return;
       if (undo.length && JSON.stringify(undo[undo.length - 1]) === JSON.stringify(paths)) undo.pop();
-      cur = -1; base = null;
+      resetStroke();
       render();
       if (status().ok) win();
     }
@@ -153,33 +153,61 @@
       if (opts.onWin) opts.onWin({ hints: hints });
     }
 
+    function resetStroke() {
+      cur = -1; base = null; penDown = false;
+    }
+
     /* ---- 指標事件 ---- */
-    var activeId = null;
+    var activeId = null, dragStart = -1;
+    function cancelDrag() {
+      if (activeId == null) return;
+      activeId = null; dragStart = -1;
+      if (cur >= 0) { paths = undo.pop(); resetStroke(); render(); }
+    }
+
     root.addEventListener('pointerdown', function (e) {
-      if (zoom.onDown(e)) { if (cur >= 0) { paths = undo.pop(); cur = -1; base = null; render(); } activeId = null; return; }
-      if (activeId != null || locked) return;
+      if (zoom.onDown(e)) { cancelDrag(); return; }
+      if (activeId != null || locked || e.button !== 0) return;
+      var cell = cellAt(e.clientX, e.clientY);
+      if (cell < 0 || (F.endColor(p, cell) < 0 && owner(cell) < 0)) return;
+      if (penDown) finish();
       root.classList.remove('kbd');
-      if (startAt(cellAt(e.clientX, e.clientY))) { activeId = e.pointerId; root.setPointerCapture(e.pointerId); e.preventDefault(); }
+      root.focus({ preventScroll: true });
+      activeId = e.pointerId; dragStart = cell;
+      root.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      render();
     });
     root.addEventListener('pointermove', function (e) {
       if (zoom.onMove(e)) return;
-      if (e.pointerId !== activeId) return;
-      moveTo(cellAt(e.clientX, e.clientY));
+      if (e.pointerId !== activeId || locked) return;
+      var cell = cellAt(e.clientX, e.clientY);
+      if (cell < 0 || cell === dragStart) return;
+      // 點一下只取得焦點，跨到下一格才開始改線。
+      if (dragStart >= 0) { startAt(dragStart); dragStart = -1; }
+      moveTo(cell);
     });
-    function up(e) { zoom.onUp(e); if (e.pointerId === activeId) { activeId = null; finish(); } }
-    root.addEventListener('pointerup', up);
-    root.addEventListener('pointercancel', up);
+    root.addEventListener('pointerup', function (e) {
+      zoom.onUp(e);
+      if (e.pointerId !== activeId) return;
+      activeId = null; dragStart = -1;
+      finish();
+    });
+    root.addEventListener('pointercancel', function (e) {
+      zoom.onUp(e);
+      if (e.pointerId === activeId) cancelDrag();
+    });
 
     /* ---- 鍵盤 ---- */
     function key(e) {
-      if (locked) return false;
+      if (locked || activeId != null) return false;
       // Tab／Shift+Tab：游標跳到下一個／上一個還沒連好的端點
       if (e.key === 'Tab') {
         var list = [];
         for (var c = 0; c < k; c++) if (!complete(c)) list.push(p.ends[c][0], p.ends[c][1]);
         if (!list.length) return false;
         var at = list.indexOf(cursor), stp = e.shiftKey ? -1 : 1;
-        if (penDown) { penDown = false; finish(); }
+        if (penDown) finish();
         cursor = list[at < 0 ? (stp > 0 ? 0 : list.length - 1) : (at + stp + list.length) % list.length];
         root.classList.add('kbd'); render();
         return true;
@@ -190,14 +218,17 @@
         var x = cursor % W + d[0], y = Math.floor(cursor / W) + d[1];
         if (x < 0 || y < 0 || x >= W || y >= H) return true;
         cursor = y * W + x;
-        if (penDown && cur >= 0) moveTo(cursor); else render();
+        if (penDown) {
+          moveTo(cursor);
+          if (status().ok) finish();
+        } else render();
         return true;
       }
       if (e.key === ' ' || e.key === 'Enter') {
+        if (e.repeat) return true;
         root.classList.add('kbd');
-        if (penDown) { penDown = false; finish(); }
-        else if (startAt(cursor)) penDown = true;
-        render();
+        if (penDown) finish();
+        else { penDown = startAt(cursor); render(); }
         return true;
       }
       return false;
@@ -208,15 +239,19 @@
       key: key,
       zoom: zoom,
       undo: function () {
-        if (locked || !undo.length) return false;
-        paths = undo.pop().map(function (s) { return s.slice(); });
+        if (locked || activeId != null || !undo.length) return false;
+        paths = undo.pop();
+        resetStroke();
         render(); return true;
       },
       restart: function () {
+        activeId = null; dragStart = -1;
+        resetStroke();
         paths = paths.map(function () { return []; }); undo = []; locked = false; hints = 0; root.classList.remove('won'); render();
       },
       hint: function () {
-        if (locked) return false;
+        if (locked || activeId != null) return false;
+        if (penDown) finish();
         var sol = p.solution, best = -1;
         for (var c = 0; c < k; c++) {
           /* solution 的顏色順序與 ends 一致 */
@@ -229,12 +264,16 @@
         base = paths.map(function (s) { return s.slice(); });
         cur = best; paths[best] = sol[best].slice(); recut(); cur = -1; base = null;
         hints++;
-        root.classList.remove('kbd');
+        if (paths[best].indexOf(cursor) >= 0) {
+          for (var next = 0; next < k; next++) {
+            if (!complete(next)) { cursor = p.ends[next][0]; break; }
+          }
+        }
         render();
         if (status().ok) win();
         return true;
       },
-      setLocked: function (b) { locked = b; },
+      setLocked: function (b) { locked = b; if (b) cancelDrag(); },
       progress: function () { var st = status(); return Math.min(0.99, (st.connected / st.pairs) * 0.5 + (st.filled / st.total) * 0.5) * (st.ok ? 1 / 0.99 : 1); },
       solution: function () { return paths.map(function (s) { return s.slice(); }); },
       refresh: render,
